@@ -1,3 +1,4 @@
+import home from './profiles.html'
 import panel from './control.html'
 const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
 const callback=origin+'/auth/callback'
@@ -50,16 +51,38 @@ export async function gateway(req,env){
  const url=new URL(req.url),path=url.pathname
  const room=env.ROOM.get(env.ROOM.idFromName('main'))
  const api=['/api/state','/api/image','/api/live'].includes(path)
- if(api&&req.method==='GET')return room.fetch(req)
- if(!api&&!path.startsWith('/auth/')&&!['/','/control','/control.html','/control/'].includes(path))return env.ASSETS.fetch(req)
+
+ const profile=url.searchParams.get('profile')??'main'
+ const profiles=async()=>await (await room.fetch(origin+'/internal/profiles')).json()
+ const missing=()=>new Response('Profil supprimé ou inconnu',{status:404,headers:base})
+ async function forward(request){
+  const headers=new Headers(request.headers)
+  headers.delete('X-Profile-Name')
+  if(profile==='main')return room.fetch(new Request(request,{headers}))
+  const entry=(await profiles()).find(x=>x.id===profile)
+  if(!entry)return missing()
+  headers.set('X-Profile-Name',encodeURIComponent(entry.name))
+  return env.ROOM.get(env.ROOM.idFromName(profile)).fetch(new Request(request,{headers}))
+ }
+ if(api&&req.method==='GET')return forward(req)
+ if(path!=='/api/profiles'&&!api&&!path.startsWith('/auth/')&&!['/','/control','/control.html','/control/'].includes(path))return env.ASSETS.fetch(req)
  if(url.origin!==origin||!env.CONTROL_KEY||!env.GITHUB_CLIENT_ID||!env.GITHUB_CLIENT_SECRET)return deny()
  if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('Origin')!==origin))return deny()
  const {stage,id,issue}=await session(req,env)
+ if(path==='/api/profiles'){
+  if(stage!=='active'||req.headers.get('X-SAO')!=='1')return deny()
+  const input=req.method==='POST'?await req.json().catch(()=>null):null
+  const result=await room.fetch(origin+'/internal/profiles',{method:req.method,body:req.method==='POST'?JSON.stringify(input):undefined})
+  if(result.ok&&input?.action==='delete'){
+   await env.ROOM.get(env.ROOM.idFromName(input.id)).fetch(origin+'/internal/remove')
+  }
+  return new Response(result.body,{status:result.status,headers:{...base,'Content-Type':result.ok?'application/json':'text/plain;charset=utf-8'}})
+ }
  if(api){
   if(stage!=='active'||req.headers.get('X-SAO')!=='1'||path==='/api/live')return deny()
   const headers=new Headers(req.headers)
   headers.set('Authorization','Bearer '+env.CONTROL_KEY)
-  return room.fetch(new Request(req,{headers}))
+  return forward(new Request(req,{headers}))
  }
  if(path==='/auth/logout'&&req.method==='POST')return redirect('/control.html')
  if(path==='/auth/code'&&req.method==='POST'&&stage==='github'){
@@ -84,7 +107,12 @@ export async function gateway(req,env){
   }catch{}
   return redirect('/control.html?error=github')
  }
- if(stage==='active')return html(panel)
+ if(stage==='active'){
+  if(!url.searchParams.has('profile'))return html(home)
+  const entry=(await profiles()).find(x=>x.id===profile)
+  if(!entry)return html(home)
+  return html(panel.replace('PERFECTION / Stream Manager',()=>entry.name.replaceAll('&','&amp;')+' / Stream Manager'))
+ }
  if(stage==='github')return page(`<p>${url.searchParams.get('error')==='429'?'Trop de tentatives. Réessaie dans 10 minutes.':url.searchParams.has('error')?'Code incorrect.':'Connexion GitHub réussie.'}</p><form method="post" action="/auth/code"><label>Code du groupe<input required type="password" name="code" maxlength="512"></label><button>Ouvrir le panneau</button></form>`)
  return page((url.searchParams.has('error')?'<p>Connexion interrompue. Réessaie.</p>':'')+'<p>Munis-toi du code partagé par le groupe.</p><a href="/auth/start">Se connecter avec GitHub</a>')
 }

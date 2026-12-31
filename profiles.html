@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAO World Overlay · Accueil</title>
+<style>
+@font-face{font-family:sao;src:url(/fonts/SAOUITT-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#eff7ff;background:radial-gradient(ellipse at 50% 34%,#193956,transparent 58%),linear-gradient(145deg,#0d2036,#050e1d);min-height:100vh;font:16px Segoe UI,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 5%;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #ffffff20;background:#08162888}
+strong,h1,b{font:26px sao,sans-serif;letter-spacing:1px}
+em,small{font:600 12px Segoe UI,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffd17a}
+main{text-align:center;padding:clamp(50px,12vh,150px) 5% 60px}
+h1{font-size:clamp(36px,6vw,64px);margin:18px 0 8px}
+p,footer{color:#b3c9df}
+#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:50px auto;max-width:1180px}
+button,input{font:inherit;color:inherit;background:#11263d;border:1px solid #43607b;border-radius:8px;padding:12px 18px}
+button{cursor:pointer;transition:.18s}
+button:hover,button:focus-visible{border-color:#ffca66;background:#233950;transform:translateY(-3px)}
+.card{display:grid;justify-items:center;align-content:center;gap:17px;width:min(210px,100%);height:253px;background:linear-gradient(155deg,#23436399,#0a192ddd);border-radius:14px}
+.card:hover{box-shadow:0 12px 40px #0004,inset 0 -3px #ffc565}
+i{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;font:42px sao;background:linear-gradient(140deg,var(--tone),#0b1930);outline:1px solid var(--tone);outline-offset:5px;margin-bottom:10px}
+b{max-width:170px;overflow-wrap:anywhere}
+.card small{letter-spacing:1px;font-size:11px;color:#c3d7ed}
+.card:last-child{border-style:dashed;color:#ffd17a;background:#0a1a2c66}
+dialog{background:#10233a;color:white;border:1px solid #597693;border-radius:16px;padding:30px;width:min(420px,94vw)}
+dialog::backdrop{background:#020a16cc}
+input{display:block;width:100%;margin:12px 0 20px}
+.primary{background:#ffc565;color:#10233a}
+.primary:hover,.primary:focus{background:#ffdb95}
+footer{font-size:14px;justify-content:center}
+
+.wrap{display:grid;gap:12px;justify-items:center}.card{width:210px}.remove{font-size:14px;color:#bed3e9;background:transparent;border:0}.remove:hover{color:#ffb5a1}
+#cards{align-items:start}#notice{color:#ffce85}dialog button{margin:4px}dialog b{overflow-wrap:anywhere}
+</style>
+<header><strong><em>◆</em> SAO WORLD <em>OVERLAY</em></strong><form method="post" action="/auth/logout"><button>Déconnexion</button></form></header>
+<main><em>━━━━　◇　━━━━</em><h1>Choisis un profil</h1><p>Tous les membres peuvent piloter chaque overlay.</p>
+<section id="cards"></section></main>
+
+<footer id="notice" role="status"></footer>
+<dialog id="dialog"><form id="form"><h2 id="heading"></h2><p id="info"></p>
+<label id="label">Nom du profil<input required maxlength="24" autocomplete="off" id="nickname"></label>
+<p id="error" role="alert"></p>
+<button type="button" id="back">Annuler</button><button class="primary" id="save">Créer</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+let selected=null,revision=0
+function show(p){
+ selected=p
+ $('heading').textContent=p?'Supprimer '+p.name+' ?':'Créer un profil'
+ $('info').textContent=p?'Ses réglages et ses images seront supprimés pour tout le groupe. Son lien OBS cessera de fonctionner.':'Ce profil sera accessible à tout le groupe avec son propre lien OBS.'
+ $('label').hidden=$('nickname').disabled=!!p
+ $('nickname').value=''
+ $('error').textContent=''
+ $('save').textContent=p?'Supprimer définitivement':'Créer'
+ $('dialog').showModal()
+}
+function render(list){
+ $('cards').replaceChildren()
+ for(const p of [...list,null]){
+  const wrap=document.createElement('div')
+  wrap.className='wrap'
+  const card=document.createElement('button')
+  card.className='card'
+  card.style.setProperty('--tone',!p?'#b58842':p.id==='main'?'#c68c36':p.id==='guild'?'#368ba1':p.id==='luna'?'#916cc9':'#378a83')
+  card.innerHTML='<i></i><b></b><small></small>'
+  card.children[0].textContent=p?Array.from(p.name)[0].toUpperCase():'＋'
+  card.children[1].textContent=p?p.name:'Créer un profil'
+  card.children[2].textContent=p?'Rejoindre →':'Nouveau'
+  card.onclick=()=>p?location.assign('/control.html?profile='+encodeURIComponent(p.id)):show(null)
+  wrap.append(card)
+  if(p&&p.id!=='main'){
+   const remove=document.createElement('button')
+   remove.className='remove'
+   remove.textContent='Supprimer'
+   remove.setAttribute('aria-label','Supprimer '+p.name)
+   remove.onclick=()=>show(p)
+   wrap.append(remove)
+  }
+  $('cards').append(wrap)
+ }
+}
+async function refresh(data){
+ const current=++revision
+ try{
+  const r=await fetch('/api/profiles',{method:data?'POST':'GET',headers:{'X-SAO':'1','Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'})
+  if(r.status===403){location.replace('/control.html');return}
+  if(!r.ok)throw Error(await r.text())
+  const list=await r.json()
+  if(current===revision)render(list)
+  $('notice').textContent=''
+  if(data)$('dialog').close()
+ }catch(e){$(data?'error':'notice').textContent=e.message}
+}
+$('back').onclick=()=>$('dialog').close()
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ $('save').disabled=true
+ await refresh(selected?{action:'delete',...selected}:{action:'create',name:$('nickname').value})
+ $('save').disabled=false
+}
+refresh()
+setInterval(()=>{if(!document.hidden&&!$('dialog').open)refresh()},15000)
+</script></html>

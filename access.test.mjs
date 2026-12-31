@@ -4,7 +4,7 @@ import {timingSafeEqual} from 'node:crypto'
 crypto.subtle.timingSafeEqual=timingSafeEqual
 const panel=readFileSync('control.html','utf8')
 assert(!panel.includes('#key') && panel.split("'X-SAO'").length===3)
-const code=readFileSync('access.js','utf8').replace("import panel from './control.html'","const panel='private'")
+const code=readFileSync('access.js','utf8').replace("import home from './profiles.html'","const home='private'").replace("import panel from './control.html'","const panel='private'")
 const {gateway,checkCode}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
 const store=new Map()
 const env={GITHUB_CLIENT_ID:'test',GITHUB_CLIENT_SECRET:'fake',CONTROL_KEY:'fake',ROOM:{idFromName:x=>x,get:()=>({fetch:(r,o)=>o?checkCode(new Request(r,o),{transaction:f=>f({get:k=>store.get(k),put:(k,v)=>store.set(k,v),delete:k=>store.delete(k)})},env):new Response('room')})},ASSETS:{fetch:()=>new Response('obs')}}
@@ -36,3 +36,30 @@ assert.equal((await send('/api/state','{}','https://example.net')).status,403)
 env.CONTROL_KEY='changed'
 assert.equal((await send('/api/state','{}')).status,403)
 console.log('OK')
+const worker=readFileSync('worker.js','utf8').replace(/^import .*$/m,'const gateway=null')
+const {Room}=await import('data:text/javascript;base64,'+Buffer.from(worker).toString('base64'))
+const rooms=new Map()
+env.ROOM.get=id=>{
+ if(!rooms.has(id)){
+  const db=new Map()
+  const storage={get:k=>db.get(k),put:(k,v)=>db.set(k,v),deleteAll:()=>db.clear(),transaction:f=>f(storage)}
+  rooms.set(id,new Room({storage,getWebSockets:()=>[],blockConcurrencyWhile:f=>f()},env))
+ }
+ return {fetch:(req,opts)=>rooms.get(id).fetch(new Request(req,opts))}
+}
+assert.equal((await send('/api/profiles')).status,403)
+env.CONTROL_KEY='fake'
+const update=p=>send('/api/profiles',JSON.stringify(p))
+const create={action:'create',name:'Essai é'}
+assert.equal((await send('/api/profiles')).status,200)
+const list=await (await update(create)).json()
+assert.deepEqual(list.map(x=>x.name),['Perfection','SAO World','Luna','Essai é'])
+assert.equal((await update(create)).status,409)
+const path='/api/state?profile='+list[3].id
+assert.equal((await (await send(path)).json()).pseudo,create.name)
+assert.equal((await (await send(path,JSON.stringify({scene:'end'}))).json()).scene,'end')
+assert.equal((await (await send('/api/state')).json()).scene,'starting')
+assert.equal((await update({action:'delete',...list[0]})).status,400)
+assert.equal((await update({action:'delete',...list[3]})).status,200)
+assert.equal((await send(path)).status,404)
+console.log('Profils OK')
