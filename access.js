@@ -1,7 +1,7 @@
 import panel from './control.html'
 const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
 const callback=origin+'/auth/callback'
-const base={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'}
+const base={'Cache-Control':'private, no-store','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'}
 const html=(body,status=200)=>new Response(body,{status,headers:{...base,'Content-Type':'text/html; charset=utf-8'}})
 const deny=()=>new Response('Accès refusé. Reconnecte-toi sur /control.html.',{status:403,headers:base})
 const page=body=>html(`<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SAO World Overlay</title><style>body{display:grid;place-items:center;min-height:100svh;margin:0;background:radial-gradient(ellipse at top,#193956,#050e1d);color:white;font:17px system-ui}main{background:#10233a;padding:32px;border:1px solid #43607b;border-radius:16px;max-width:80vw}b{color:#ffd17a;letter-spacing:3px}input,a,button{display:block;box-sizing:border-box;width:100%;margin-top:16px;padding:13px;border:0;border-radius:6px;font:inherit}button,a{background:#ffd17a;color:#10233a;text-align:center;text-decoration:none;cursor:pointer}</style><main><b>◇ SAO WORLD OVERLAY</b><h1>Panneau de contrôle</h1>${body}</main></html>`)
