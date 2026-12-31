@@ -17,9 +17,10 @@ function drawQuiz(){if(!$('#quizRoster'))return;$('#quizToggle').textContent=sta
 function imagePrefix(i){return i===1?'image':'image2'}
 function drawImages(){for(const i of [1,2]){const k=imagePrefix(i),b=$('#'+k+'Toggle');if(!b)continue;b.textContent=(state[k+'Visible']?'Masquer':'Afficher')+' l’image '+i;b.disabled=!state[k+'Version'];const img=$('#'+k+'Preview');if(state[k+'Version']&&img.dataset.version!==state[k+'Version']){img.dataset.version=state[k+'Version'];img.src=saoUrl('/api/image')+(saoId==='main'?'?':'&')+'slot='+i+'&v='+encodeURIComponent(state[k+'Version']);img.hidden=false;img.style.display='block';img.onerror=()=>{$('#status').textContent='Image '+i+' : aperçu indisponible, réimporte le fichier';delete img.dataset.version}}}}
 async function uploadMedia(file,slot,button){
- const isVideo=slot==='video',max=isVideo?250:50
+ const isVideo=slot==='video',max=isVideo?2048:50
  if(!file?.size)throw Error('Choisis un fichier à importer.')
- if(file.size>max*1048576)throw Error('Limite de '+max+' Mo dépassée.')
+ if(file.size>max*1048576)throw Error('Limite de '+(isVideo?'2 Go':'50 Mo')+' dépassée.')
+ const label=button.textContent
  const meter=button.nextElementSibling
  meter.hidden=false
  meter.value=0
@@ -29,17 +30,28 @@ async function uploadMedia(file,slot,button){
   for(let offset=0;offset<file.size;offset+=4194304){
    const part=file.slice(offset,offset+4194304)
    const params=new URLSearchParams({slot,size:file.size,offset,id})
-   const response=await fetch(saoUrl('/api/media?'+params),{method:'POST',headers:{'X-SAO':'1','Content-Type':file.type},body:part})
+   let response
+   for(let attempt=0;attempt<4;attempt++){
+    if(attempt){
+     button.textContent='Nouvelle tentative '+attempt+'/3'
+     await new Promise(resolve=>setTimeout(resolve,1000*2**attempt))
+    }
+    try{
+     response=await fetch(saoUrl('/api/media?'+params),{method:'POST',headers:{'X-SAO':'1','Content-Type':file.type},body:part,signal:AbortSignal.timeout(180000)})
+     if(response.status<500&&response.status!==429)break
+    }catch(e){if(attempt===3)throw Error('Connexion interrompue. Relance le transfert.')}
+   }
    if(!response.ok)throw Error(response.status===403?'Reconnecte-toi au panneau.':(await response.text()).slice(0,150))
    const result=await response.json()
    id=result.id
    meter.value=(offset+part.size)/file.size
+   button.textContent='Envoi · '+Math.floor(meter.value*100)+' %'
    if(result.state)state=result.state
   }
   drawImages()
   drawVideo()
   $('#status').textContent=(isVideo?'Vidéo':'Image '+slot)+' importée. Affichage sur demande.'
- }finally{button.disabled=false;meter.hidden=true}
+ }finally{button.disabled=false;meter.hidden=true;button.textContent=label}
 }
 function initImages(){
  const panel=document.createElement('details')
@@ -59,7 +71,7 @@ function initImages(){
  const section=document.createElement('details')
  section.className='quiz-block'
  section.innerHTML=`<summary>Vidéo</summary>
- <label>Vidéo (MP4, WebM · 250 Mo maximum)<input type="file" id="videoFile" accept="video/mp4,video/webm"></label>
+ <label>Vidéo (MP4, WebM · 2 Go maximum)<input type="file" id="videoFile" accept="video/mp4,video/webm"></label>
  <button id="videoUpload">Importer la vidéo</button><progress hidden max="1"></progress>
  <p>La fenêtre apparaît en scène En jeu. L’aperçu reste muet. Le fichier importé est accessible via le lien de diffusion.</p>
  <video id="videoPreview" playsinline muted preload="metadata" style="width:100%;max-height:300px;background:#060e19" hidden></video>

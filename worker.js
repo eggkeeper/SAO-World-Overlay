@@ -106,7 +106,7 @@ async function mediaRequest(ctx,r,env){
  const size=Number(url.searchParams.get('size')),offset=Number(url.searchParams.get('offset'))
  const type=r.headers.get('Content-Type')
  if(!(video?['video/mp4','video/webm']:['image/jpeg','image/png','image/webp']).includes(type))return new Response('Format non accepté',{status:415})
- if(!Number.isSafeInteger(size)||size<=0||size>(video?250:50)*piece)return new Response('Fichier trop volumineux',{status:413})
+ if(!Number.isSafeInteger(size)||size<=0||size>(video?2048:50)*piece)return new Response('Fichier trop volumineux',{status:413})
  if(!Number.isSafeInteger(offset)||offset<0||offset>=size||!r.headers.has('Content-Length')||Number(r.headers.get('Content-Length'))>4*piece)return new Response('Fragment invalide',{status:400})
  const data=await r.arrayBuffer()
  if(data.byteLength!==Math.min(4*piece,size-offset))return new Response('Fragment incomplet',{status:400})
@@ -125,6 +125,11 @@ async function mediaRequest(ctx,r,env){
   if(!offset){
    await discard(pending)
    pending={id:'m-'+crypto.randomUUID(),size,type,next:0}
+  }
+  if(offset){
+   const same=m=>m&&m.id===url.searchParams.get('id')&&m.size===size&&m.type===type&&m.next===offset+data.byteLength
+   if(same(pending))return {id:pending.id}
+   if(offset+data.byteLength===size&&same(await tx.get(prefix+'current')))return {state:await tx.get('state')}
   }
   if(!pending||pending.next!==offset||pending.size!==size||pending.type!==type||(offset&&pending.id!==url.searchParams.get('id')))return null
   for(let i=0;i<data.byteLength;i+=piece)await tx.put(prefix+pending.id+':'+((i+offset)/piece),data.slice(i,i+piece))
