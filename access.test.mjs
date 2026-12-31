@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {timingSafeEqual} from 'node:crypto'
 crypto.subtle.timingSafeEqual=timingSafeEqual
 const panel=readFileSync('control.html','utf8')
-assert(!panel.includes('#key') && panel.split("'X-SAO'").length===3)
+assert(!panel.includes('#key') && panel.split("'X-SAO'").length===5)
 import next from './version.cjs'
 assert.equal(next('3.1.0'),'3.1.1')
 assert.equal(next('3.1.7','minor'),'3.2.0')
@@ -47,17 +47,20 @@ const rooms=new Map()
 env.ROOM.get=id=>{
  if(!rooms.has(id)){
   const db=new Map()
-  const storage={get:k=>db.get(k),delete:k=>db.delete(k),put:(k,v)=>db.set(k,v),deleteAll:()=>db.clear(),transaction:f=>f(storage)}
+  const storage={sql:{databaseSize:1024},get:k=>db.get(k),delete:k=>db.delete(k),put:(k,v)=>db.set(k,v),deleteAll:()=>db.clear(),transaction:f=>f(storage)}
   rooms.set(id,new Room({storage,getWebSockets:()=>[],blockConcurrencyWhile:f=>f()},env))
  }
  return {fetch:(req,opts)=>rooms.get(id).fetch(new Request(req,opts))}
 }
 assert.equal((await send('/api/profiles')).status,403)
+assert.equal((await send('/api/storage')).status,403)
+assert.equal((await send('/api/media?slot=video&remove=current&v=x','{}')).status,403)
 env.CONTROL_KEY='fake'
 const update=p=>send('/api/profiles',JSON.stringify(p))
 const create={action:'create',name:'Essai é'}
 assert.equal((await send('/api/profiles')).status,200)
 const list=await (await update(create)).json()
+assert.equal((await (await send('/api/storage')).json()).used,4096)
 assert.deepEqual(list.map(x=>x.name),['Perfection','SAO World','Luna','Essai é'])
 assert.equal((await update(create)).status,409)
 const path='/api/state?profile='+list[3].id

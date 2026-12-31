@@ -48,6 +48,7 @@ async function registry(req,storage){
 }
 export class Room{constructor(ctx,env){this.ctx=ctx;this.env=env}async fetch(r){
  const path=new URL(r.url).pathname
+ if(path==='/internal/storage')return storageReport(this.ctx.storage)
  if(path==='/internal/profiles')return registry(r,this.ctx.storage)
  if(path==='/internal/remove'){
   return this.ctx.blockConcurrencyWhile(async()=>{
@@ -103,6 +104,7 @@ async function mediaRequest(ctx,r,env){
   return new Response(stream.readable,{status:range?206:200,headers})
  }
  if(r.method!=='POST'||!env.CONTROL_KEY||r.headers.get('Authorization')!=='Bearer '+env.CONTROL_KEY)return new Response(null,{status:403})
+ if(url.searchParams.has('remove'))return removeMedia(ctx,key,prefix,url)
  const size=Number(url.searchParams.get('size')),offset=Number(url.searchParams.get('offset'))
  const type=r.headers.get('Content-Type')
  if(!(video?['video/mp4','video/webm']:['image/jpeg','image/png','image/webp']).includes(type))return new Response('Format non accepté',{status:415})
@@ -117,11 +119,7 @@ async function mediaRequest(ctx,r,env){
  }
  const result=await db.transaction(async tx=>{
   let pending=await tx.get(prefix+'pending')
-  async function discard(m){
-   if(!m)return
-   const keys=Array.from({length:Math.ceil(m.next/piece)},(_,i)=>prefix+m.id+':'+i)
-   for(let i=0;i<keys.length;i+=100)await tx.delete(keys.slice(i,i+100))
-  }
+  const discard=m=>discardParts(tx,prefix,m)
   if(!offset){
    await discard(pending)
    pending={id:'m-'+crypto.randomUUID(),size,type,next:0}
@@ -136,6 +134,7 @@ async function mediaRequest(ctx,r,env){
   pending.next+=data.byteLength
   if(pending.next<size){await tx.put(prefix+'pending',pending);return {id:pending.id}}
   await discard(await tx.get(prefix+'current'))
+  await discardLegacy(tx,key)
   await tx.put(prefix+'current',pending)
   await tx.delete(prefix+'pending')
   const state={...defaults,...await tx.get('state'),[key+'Version']:pending.id,[key+'Visible']:false}
@@ -145,5 +144,58 @@ async function mediaRequest(ctx,r,env){
  })
  if(!result)return new Response('Import interrompu. Relance le transfert.',{status:409})
  if(result.state)for(const ws of ctx.getWebSockets()){try{ws.send(JSON.stringify(result.state))}catch{}}
+ return Response.json(result)
+}
+
+async function storageReport(db){
+ const slots={}
+ for(const key of ['image','image2','video']){
+  const prefix='media:'+key+':'
+  const current=await db.get(prefix+'current'),pending=await db.get(prefix+'pending')
+  const old=key==='video'?null:await db.get(key+'Meta')
+  let legacy=0
+  if(old?.count){
+   const last=await db.get(key+'Part'+(old.count-1))
+   legacy=(old.count-1)*65536+(last?.byteLength||0)
+  }
+  slots[key]={size:(current?.size||0)+legacy,version:current?.id||old?.version||'',partial:pending?.next||0,upload:pending?.id||''}
+ }
+ return Response.json({bytes:db.sql.databaseSize,slots})
+}
+async function discardParts(tx,prefix,meta){
+ if(!meta)return
+ const keys=Array.from({length:Math.ceil(meta.next/piece)},(_,i)=>prefix+meta.id+':'+i)
+ for(let i=0;i<keys.length;i+=100)await tx.delete(keys.slice(i,i+100))
+}
+async function discardLegacy(tx,key){
+ if(key==='video')return
+ const meta=await tx.get(key+'Meta')
+ if(meta){
+  await tx.delete(Array.from({length:meta.count},(_,i)=>key+'Part'+i))
+  await tx.delete(key+'Meta')
+ }
+}
+async function removeMedia(ctx,key,prefix,url){
+ const partial=url.searchParams.get('remove')==='pending'
+ const target=prefix+(partial?'pending':'current')
+ const expected=url.searchParams.get('v')
+ const result=await ctx.storage.transaction(async tx=>{
+  const meta=await tx.get(target)
+  const legacy=partial||key==='video'?null:await tx.get(key+'Meta')
+  if(!expected||expected!==(meta?.id||legacy?.version))return null
+  const state={...defaults,...await tx.get('state')}
+  await discardParts(tx,prefix,meta)
+  await tx.delete(target)
+  if(!partial){
+   await discardLegacy(tx,key)
+   state[key+'Version']=''
+   state[key+'Visible']=false
+   if(key==='video')Object.assign(state,{videoPlaying:false,videoAt:0,videoPosition:0,videoMuted:true})
+   await tx.put('state',state)
+  }
+  return state
+ })
+ if(!result)return new Response('Fichier modifié ou déjà supprimé. Actualise le stockage.',{status:409})
+ if(!partial)for(const ws of ctx.getWebSockets()){try{ws.send(JSON.stringify(result))}catch{}}
  return Response.json(result)
 }

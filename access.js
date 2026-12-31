@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.3.0','Stockage partagé visible dans Images & Vidéos. Suppression des fichiers et nettoyage des imports interrompus.'],
  ['3.2.1','Vidéos jusqu’à 2 Go, progression en pourcentage et nouvelles tentatives automatiques en cas de coupure.'],
  ['3.2.0','Images jusqu’à 50 Mo et vidéos jusqu’à 250 Mo avec lecture, pause et navigation dans la scène En jeu.'],
  ['3.1.3','Dans Quizz, les questions et réponses sont réunies. Chaque rubrique se replie indépendamment.'],
@@ -108,10 +109,23 @@ export async function gateway(req,env){
   return env.ROOM.get(env.ROOM.idFromName(profile)).fetch(new Request(request,{headers}))
  }
  if(api&&req.method==='GET')return forward(req)
- if(path!=='/api/profiles'&&!api&&!path.startsWith('/auth/')&&!['/','/control','/control.html','/control/'].includes(path))return env.ASSETS.fetch(req)
+ if(path!=='/api/storage'&&path!=='/api/profiles'&&!api&&!path.startsWith('/auth/')&&!['/','/control','/control.html','/control/'].includes(path))return env.ASSETS.fetch(req)
  if(url.origin!==origin||!env.CONTROL_KEY||!env.GITHUB_CLIENT_ID||!env.GITHUB_CLIENT_SECRET)return deny()
  if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('Origin')!==origin))return deny()
  const {stage,id,issue}=await session(req,env)
+ if(path==='/api/storage'){
+  if(req.method!=='GET'||stage!=='active'||req.headers.get('X-SAO')!=='1')return deny()
+  const list=await profiles()
+  let used=0,local=null
+  for(let i=0;i<list.length;i+=4){
+   await Promise.all(list.slice(i,i+4).map(async p=>{
+    const report=await (await env.ROOM.get(env.ROOM.idFromName(p.id)).fetch(origin+'/internal/storage')).json()
+    used+=report.bytes
+    if(p.id===profile)local=report.slots
+   }))
+  }
+  return Response.json({used,limit:5000000000,local,count:list.length},{headers:base})
+ }
  if(path==='/api/profiles'){
   if(stage!=='active')return deny()
   const avatar=url.searchParams.get('avatar')

@@ -4,6 +4,16 @@
 .quiz-block>summary{cursor:pointer;padding:14px 0;font-weight:600;color:#ffca66}
 .quiz-block>summary:hover{color:#fff1cf}
 .quiz-block[open]>summary{margin-bottom:10px;border-bottom:1px solid #405b78}
+
+.spaceCard{padding:14px;background:#0a1a2e;border:1px solid #405b78;border-radius:10px;margin:12px 0}
+.spaceHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#ffca66}
+.spaceHead button{padding:6px 12px;font-size:14px}
+#spaceText{margin-top:8px;font-size:16px;font-variant-numeric:tabular-nums}
+.spaceCard small{color:#b4cbe0}
+#spaceMeter{display:block;width:100%;height:13px;margin:10px 0}
+button.deleteMedia{border:1px solid #a85860;color:#ffb8b8;background:#352032;margin:12px 6px 0 0;font-size:14px}
+button.deleteMedia:hover{background:#562c39}
+button.deleteMedia[hidden]{display:none}
 </style><a style="color:#ffca66" href="/control.html">← Profils</a><h1>Panneau de contrôle</h1><form method="post" action="/auth/logout"><button>Déconnexion</button></form><p id="status"></p><section><h2>Scènes</h2><div id="scenes"></div></section><section><h2>Lien unique Streamlabs</h2><div id="links"></div></section><section><h2>Personnalisation</h2><p>Choisis une rubrique pour modifier ses paramètres sans changer la scène diffusée.</p><div class="settings-tabs" id="settingsTabs"></div><div id="fields"></div><button id="save" disabled>Enregistrer cette rubrique</button></section><section id="timerTools"><h2>Timer commun</h2><label>Durée en secondes<input id="duration" type="number" min="0" value="300"></label><strong id="clock"></strong><div><button data-action="reset">Définir / réinitialiser</button><button data-action="start">Démarrer</button><button data-action="pause">Pause</button><button data-action="add">+ 60 s</button></div></section><script>
 const saoId=new URLSearchParams(location.search).get('profile')||'main';const saoUrl=path=>saoId==='main'?path:path+(path.includes('?')?'&':'?')+'profile='+encodeURIComponent(saoId);
 
@@ -15,13 +25,14 @@ function initQuiz(){const panel=document.createElement('details');panel.style.cs
 function drawQuiz(){if(!$('#quizRoster'))return;$('#quizToggle').textContent=state.quizVisible?'Masquer le quiz':'Afficher le quiz';$('#quizPublish').textContent=state.quizVisible&&state.quizQuestion?'Masquer la question':'Afficher la question';$('#quizBoardToggle').textContent=state.quizVisible&&state.quizBoardVisible!==false?'Masquer le classement':'Afficher le classement';$('#quizBoardCenter').textContent=state.quizBoardCentered?'Replacer le classement':'Centrer le classement';$('#quizAnswerToggle').textContent=state.quizVisible&&state.quizQuestion&&state.quizAnswer?'Masquer la réponse':'Afficher la réponse';$('#quizAnswerToggle').disabled=!(state.quizVisible&&state.quizQuestion);const host=$('#quizRoster');host.replaceChildren();for(const p of quizPlayers().sort((a,b)=>b.score-a.score)){const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px';const n=document.createElement('span');n.style.flex='1';n.textContent=p.name+' — '+p.score+' pts';r.append(n);for(const [label,d] of [['−1',-1],['+1',1],['×',0]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{let a=quizPlayers();if(!d&&!confirm('Supprimer '+p.name+' ?'))return;a=d?a.map(x=>x.name===p.name?{...x,score:Math.max(0,x.score+d)}:x):a.filter(x=>x.name!==p.name);quizSend({quizPlayers:JSON.stringify(a),quizAward:d===1?JSON.stringify({name:p.name,id:Date.now()}):''})};r.append(b)}host.append(r)}}
 
 function imagePrefix(i){return i===1?'image':'image2'}
-function drawImages(){for(const i of [1,2]){const k=imagePrefix(i),b=$('#'+k+'Toggle');if(!b)continue;b.textContent=(state[k+'Visible']?'Masquer':'Afficher')+' l’image '+i;b.disabled=!state[k+'Version'];const img=$('#'+k+'Preview');if(state[k+'Version']&&img.dataset.version!==state[k+'Version']){img.dataset.version=state[k+'Version'];img.src=saoUrl('/api/image')+(saoId==='main'?'?':'&')+'slot='+i+'&v='+encodeURIComponent(state[k+'Version']);img.hidden=false;img.style.display='block';img.onerror=()=>{$('#status').textContent='Image '+i+' : aperçu indisponible, réimporte le fichier';delete img.dataset.version}}}}
+function drawImages(){for(const i of [1,2]){const k=imagePrefix(i),b=$('#'+k+'Toggle');if(!b)continue;b.textContent=(state[k+'Visible']?'Masquer':'Afficher')+' l’image '+i;b.disabled=!state[k+'Version'];const img=$('#'+k+'Preview');if(!state[k+'Version']){img.hidden=true;img.style.display='none';img.removeAttribute('src');delete img.dataset.version}if(state[k+'Version']&&img.dataset.version!==state[k+'Version']){img.dataset.version=state[k+'Version'];img.src=saoUrl('/api/image')+(saoId==='main'?'?':'&')+'slot='+i+'&v='+encodeURIComponent(state[k+'Version']);img.hidden=false;img.style.display='block';img.onerror=()=>{$('#status').textContent='Image '+i+' : aperçu indisponible, réimporte le fichier';delete img.dataset.version}}}}
 async function uploadMedia(file,slot,button){
  const isVideo=slot==='video',max=isVideo?2048:50
  if(!file?.size)throw Error('Choisis un fichier à importer.')
  if(file.size>max*1048576)throw Error('Limite de '+(isVideo?'2 Go':'50 Mo')+' dépassée.')
  const label=button.textContent
  const meter=button.nextElementSibling
+ $('#'+(isVideo?'video':imagePrefix(Number(slot)))+'CancelUpload').hidden=true
  meter.hidden=false
  meter.value=0
  button.disabled=true
@@ -51,18 +62,88 @@ async function uploadMedia(file,slot,button){
   drawImages()
   drawVideo()
   $('#status').textContent=(isVideo?'Vidéo':'Image '+slot)+' importée. Affichage sur demande.'
- }finally{button.disabled=false;meter.hidden=true;button.textContent=label}
+ }finally{button.disabled=false;meter.hidden=true;button.textContent=label;refreshSpace()}
+}
+let storageSeq=0
+const mediaKeys=['image','image2','video']
+function byteLabel(n){
+ const unit=n>=1e9?3:n>=1e6?2:n>=1000?1:0
+ return (n/1000**unit).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+['o','Ko','Mo','Go'][unit]
+}
+function setupStorage(panel){
+ panel.insertAdjacentHTML('beforeend',`<div class="spaceCard">
+ <div class="spaceHead"><strong>Stockage partagé</strong><button type="button" id="spaceReload">Actualiser</button></div>
+ <div role="status" id="spaceText">Calcul à l’ouverture…</div>
+ <progress aria-label="Stockage partagé utilisé" id="spaceMeter" max="1" value="0"></progress>
+ <small id="spaceInfo">Tous les profils · Estimation sur 5 Go, hors autres applications Cloudflare.</small></div>`)
+ $('#spaceReload').onclick=refreshSpace
+ panel.addEventListener('toggle',()=>{if(panel.open)refreshSpace()})
+ setInterval(()=>{if(panel.open&&!document.hidden&&panel.getClientRects().length)refreshSpace()},60000)
+}
+function attachRemoval(section,k){
+ const name=k==='video'?'la vidéo':'l’image '+(k==='image'?'1':'2')
+ const slot=k==='video'?'video':k==='image'?'1':'2'
+ for(const partial of [false,true]){
+  const button=document.createElement('button')
+  button.type='button';button.className='deleteMedia';button.hidden=true
+  button.id=k+(partial?'CancelUpload':'Delete')
+  section.append(button)
+  button.onclick=async()=>{
+   const version=button.dataset.version
+   const label=partial?'les fragments de l’import de '+name:name
+   if(!confirm('Supprimer définitivement '+label+' du cloud pour ce profil ? '+(partial?'Un transfert encore en cours sera interrompu.':'Le fichier sera retiré du direct pour tous les membres.')))return
+   button.disabled=true
+   try{
+    const query=new URLSearchParams({slot,remove:partial?'pending':'current',v:version})
+    const response=await fetch(saoUrl('/api/media?'+query),{method:'POST',headers:{'X-SAO':'1'}})
+    if(!response.ok)throw Error(response.status===409?'Fichier modifié ou déjà supprimé. Vérifie le nouvel état.':'Suppression impossible. Vérifie ta connexion.')
+    state=await response.json()
+    if(!partial)$('#'+k+'File').value=''
+    drawImages();drawVideo()
+    $('#status').textContent=partial?'Import incomplet effacé.':'Fichier supprimé du cloud.'
+   }catch(e){reportVideo(e)}
+   finally{button.disabled=false;refreshSpace()}
+  }
+ }
+}
+async function refreshSpace(){
+ const seq=++storageSeq
+ try{
+  const res=await fetch(saoUrl('/api/storage'),{headers:{'X-SAO':'1'},cache:'no-store'})
+  if(!res.ok)throw Error()
+  const {used,limit,local,count}=await res.json()
+  if(!local||!Number.isFinite(used))throw Error()
+  if(seq!==storageSeq)return
+  $('#spaceText').textContent=byteLabel(used)+' utilisés · '+byteLabel(Math.max(0,limit-used))+' restants estimés'
+  $('#spaceInfo').textContent=count+' profil'+(count>1?'s':'')+' · Estimation sur 5 Go, hors autres applications Cloudflare.'
+  $('#spaceMeter').value=Math.min(1,used/limit)
+  $('#spaceMeter').style.accentColor=used>limit*.9?'#ff8b76':'#ffca66'
+  for(const k of mediaKeys){
+   const f=local[k],del=$('#'+k+'Delete'),cancel=$('#'+k+'CancelUpload')
+   del.dataset.version=f.version;del.hidden=!f.version
+   del.textContent='Supprimer '+(k==='video'?'la vidéo':'l’image')+' du cloud · '+byteLabel(f.size)
+   cancel.hidden=!f.upload||$('#'+k+'Upload').disabled
+   cancel.dataset.version=f.upload
+   cancel.textContent='Effacer l’import incomplet · '+byteLabel(f.partial)
+  }
+ }catch{
+  if(seq!==storageSeq)return
+  $('#spaceText').textContent='Stockage indisponible. Réessaie avec Actualiser.'
+  $('#spaceMeter').removeAttribute('value')
+ }
 }
 function initImages(){
  const panel=document.createElement('details')
  panel.style.cssText='margin-top:20px;padding:12px;border:1px solid #53677b;border-radius:8px'
  panel.innerHTML='<summary style="cursor:pointer;font-weight:bold;padding:8px 0">🖼 Images &amp; Vidéos</summary>'
  $('#group-game').append(panel)
+ setupStorage(panel)
  for(const i of [1,2]){
   const k=imagePrefix(i),section=document.createElement('details')
   section.className='quiz-block'
   section.innerHTML=`<summary>Image ${i}</summary><label>Titre du pop-up (facultatif)<input id="${k}TitleDraft" maxlength="100"></label><label>Image (PNG, JPG, WebP · 50 Mo maximum)<input type="file" id="${k}File" accept="image/png,image/jpeg,image/webp"></label><button id="${k}Upload">Importer l’image ${i}</button><progress hidden max="1"></progress><img id="${k}Preview" hidden style="display:none;max-width:100%;max-height:240px;object-fit:contain;margin:10px auto"><button id="${k}Toggle"></button>`
   panel.append(section)
+  attachRemoval(section,k)
   $('#'+k+'TitleDraft').value=state[k+'Title']||''
   const button=$('#'+k+'Upload')
   button.onclick=()=>uploadMedia($('#'+k+'File').files[0],String(i),button).catch(reportVideo)
@@ -78,6 +159,7 @@ function initImages(){
  <div id="videoTools" hidden><div style="display:flex;align-items:center;gap:12px"><input aria-label="Position de lecture" id="videoSeek" style="flex:1;min-width:0;accent-color:#ffc565" type="range" min="0" max="0" step="0.1" value="0"><output id="videoClock">0:00 / 0:00</output></div>
  <div style="display:flex;flex-wrap:wrap;gap:8px"><button id="videoToggle"></button><button id="videoPlay">▶ Lecture</button><button id="videoBack">−10 s</button><button id="videoNext">+10 s</button><button id="videoSound"></button></div></div>`
  panel.append(section)
+ attachRemoval(section,'video')
  const v=$('#videoPreview'),seek=$('#videoSeek'),upload=$('#videoUpload')
  upload.onclick=()=>uploadMedia($('#videoFile').files[0],'video',upload).catch(reportVideo)
  v.onloadedmetadata=()=>{seek.max=v.duration;update(0);drawVideo()}
@@ -101,8 +183,10 @@ function initImages(){
   ws.onmessage=e=>{
    if(channel!==ws)return
    const incoming=JSON.parse(e.data)
-   for(const k of Object.keys(incoming))if(k.startsWith('video'))state[k]=incoming[k]
-   drawVideo()
+   const changed=mediaKeys.some(k=>incoming[k+'Version']!==state[k+'Version'])
+   for(const k of Object.keys(incoming))if(k.startsWith('video')||k.startsWith('image'))state[k]=incoming[k]
+   if(changed)refreshSpace()
+   drawImages();drawVideo()
   }
   ws.onclose=()=>{if(channel===ws)retry=setTimeout(connectVideo,3000)}
  }
@@ -122,7 +206,13 @@ function videoCommand(position,playing,visible=true){
 }
 function drawVideo(){
  const v=$('#videoPreview')
- if(!v||!state.videoVersion||!v.closest('details').open)return
+ if(!v)return
+ if(!state.videoVersion){
+  if(v.dataset.version){v.pause();v.removeAttribute('src');v.load();delete v.dataset.version}
+  v.hidden=$('#videoTools').hidden=true
+  return
+ }
+ if(!v.closest('details').open)return
  v.hidden=$('#videoTools').hidden=false
  if(v.dataset.version!==state.videoVersion){
   v.dataset.version=state.videoVersion
