@@ -1,9 +1,29 @@
+import release from './version.json'
+const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function appBar(entry){
+ const color=entry?.color||({main:'#c68c36',guild:'#368ba1',luna:'#916cc9'}[entry?.id]||'#378a83')
+ const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#378a83'
+ const name=entry?escapeText(entry.name):''
+ const photo=entry?.photo?'<img alt="" src="/api/profiles?avatar='+encodeURIComponent(entry.photo)+'" onerror="this.remove()">':''
+ const profile=entry?'<div class="sao-user" style="--accent:'+safeColor+'"><span>'+name+'</span><div class="sao-face">'+escapeText(Array.from(entry.name)[0].toUpperCase())+photo+'</div></div>':''
+ return '<div class="sao-bar"><span class="sao-release">v'+release.version+'</span>'+profile+'</div>'
+}
+const barCSS=`<style>
+html{scroll-padding-top:72px}body{padding-top:60px;box-sizing:border-box}
+.sao-bar{position:fixed;inset:0 0 auto;z-index:1000;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,3vw,42px);background:#091728f7;border-bottom:1px solid #ffffff20;box-sizing:border-box;font:600 16px system-ui;color:#eef5ff}
+.sao-release{font:600 14px ui-monospace,Consolas,monospace;color:#ffd17a;letter-spacing:1px}
+.sao-user{display:flex;align-items:center;gap:14px;min-width:0;margin-left:20px;color:color-mix(in srgb,var(--accent) 54%,white)}
+.sao-user span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sao-face{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;outline:2px solid var(--accent);outline-offset:2px;background:linear-gradient(145deg,var(--accent),#091424);color:white}
+.sao-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#status{top:58px}
+</style>`
 import home from './profiles.html'
 import panel from './control.html'
 const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
 const callback=origin+'/auth/callback'
 const base={'Cache-Control':'private, no-store','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'}
-const html=(body,status=200)=>new Response(body,{status,headers:{...base,'Content-Type':'text/html; charset=utf-8'}})
+const html=(body,entry)=>new Response(body.replace('</style>',()=>'</style>'+barCSS+appBar(entry)),{status:200,headers:{...base,'Content-Type':'text/html; charset=utf-8'}})
 const deny=()=>new Response('Accès refusé. Reconnecte-toi sur /control.html.',{status:403,headers:base})
 const page=body=>html(`<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SAO World Overlay</title><style>body{display:grid;place-items:center;min-height:100svh;margin:0;background:radial-gradient(ellipse at top,#193956,#050e1d);color:white;font:17px system-ui}main{background:#10233a;padding:32px;border:1px solid #43607b;border-radius:16px;max-width:80vw}b{color:#ffd17a;letter-spacing:3px}input,a,button{display:block;box-sizing:border-box;width:100%;margin-top:16px;padding:13px;border:0;border-radius:6px;font:inherit}button,a{background:#ffd17a;color:#10233a;text-align:center;text-decoration:none;cursor:pointer}</style><main><b>◇ SAO WORLD OVERLAY</b><h1>Panneau de contrôle</h1>${body}</main></html>`)
 const redirect=(location,value='',age=0)=>new Response(null,{status:303,headers:{...base,Location:location,'Set-Cookie':'__Host-sao='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age}})
@@ -117,7 +137,7 @@ export async function gateway(req,env){
   if(!url.searchParams.has('profile'))return html(home)
   const entry=(await profiles()).find(x=>x.id===profile)
   if(!entry)return html(home)
-  return html(panel.replace('PERFECTION / Stream Manager',()=>entry.name.replaceAll('&','&amp;')+' / Stream Manager'))
+  return html(panel,entry)
  }
  if(stage==='github')return page(`<p>${url.searchParams.get('error')==='429'?'Trop de tentatives. Réessaie dans 10 minutes.':url.searchParams.has('error')?'Code incorrect.':'Connexion GitHub réussie.'}</p><form method="post" action="/auth/code"><label>Code du groupe<input required type="password" name="code" maxlength="512"></label><button>Ouvrir le panneau</button></form>`)
  return page((url.searchParams.has('error')?'<p>Connexion interrompue. Réessaie.</p>':'')+'<p>Munis-toi du code partagé par le groupe.</p><a href="/auth/start">Se connecter avec GitHub</a>')

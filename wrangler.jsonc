@@ -33,5 +33,8 @@
   ],
   "vars": {
     "GITHUB_CLIENT_ID": "Ov23lib1naPogpZd2gmi"
+  },
+  "build": {
+    "command": "node version.cjs"
   }
 }

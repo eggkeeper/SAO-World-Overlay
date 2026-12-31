@@ -4,8 +4,8 @@ import {timingSafeEqual} from 'node:crypto'
 crypto.subtle.timingSafeEqual=timingSafeEqual
 const panel=readFileSync('control.html','utf8')
 assert(!panel.includes('#key') && panel.split("'X-SAO'").length===3)
-const code=readFileSync('access.js','utf8').replace("import home from './profiles.html'","const home='private'").replace("import panel from './control.html'","const panel='private'")
-const {gateway,checkCode}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
+const code=readFileSync('access.js','utf8').replace("import release from './version.json'","const release={version:'1.0.0'}").replace("import home from './profiles.html'","const home='private'").replace("import panel from './control.html'","const panel='private'")
+const {gateway,checkCode,appBar}=await import('data:text/javascript;base64,'+Buffer.from(code+'\nexport {appBar}').toString('base64'))
 const store=new Map()
 const env={GITHUB_CLIENT_ID:'test',GITHUB_CLIENT_SECRET:'fake',CONTROL_KEY:'fake',ROOM:{idFromName:x=>x,get:()=>({fetch:(r,o)=>o?checkCode(new Request(r,o),{transaction:f=>f({get:k=>store.get(k),put:(k,v)=>store.set(k,v),delete:k=>store.delete(k)})},env):new Response('room')})},ASSETS:{fetch:()=>new Response('obs')}}
 const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
@@ -75,3 +75,8 @@ assert.equal((await send(avatar)).status,404)
 assert.equal((await update({action:'delete',...cleared})).status,200)
 assert.equal((await send(path)).status,404)
 console.log('Profils OK')
+
+const badge=appBar({name:'Lune & Soleil',color:'#abcdef',photo:'portrait'})
+for(const expected of ['v1.0.0','Lune &amp; Soleil','#abcdef','avatar=portrait'])assert(badge.includes(expected))
+assert(appBar({name:'Perfection',id:'main'}).includes('>P</div>'))
+assert(!appBar().includes('sao-face'))
