@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAO World Overlay · Accueil</title>
+<style>
+@font-face{font-family:sao;src:url(../public/fonts/SAOUITT-Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:0;color:#eff7ff;background:radial-gradient(ellipse at 50% 34%,#193956,transparent 58%),linear-gradient(145deg,#0d2036,#050e1d);min-height:100vh;font:16px Segoe UI,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 5%;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #ffffff20;background:#08162888}
+strong,h1,b{font:26px sao,sans-serif;letter-spacing:1px}
+em,small{font:600 12px Segoe UI,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ffd17a}
+main{text-align:center;padding:clamp(50px,12vh,150px) 5% 60px}
+h1{font-size:clamp(36px,6vw,64px);margin:18px 0 8px}
+p,footer{color:#b3c9df}
+#cards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:50px auto;max-width:1180px}
+button,input{font:inherit;color:inherit;background:#11263d;border:1px solid #43607b;border-radius:8px;padding:12px 18px}
+button{cursor:pointer;transition:.18s}
+button:hover,button:focus-visible{border-color:#ffca66;background:#233950;transform:translateY(-3px)}
+.card{display:grid;justify-items:center;align-content:center;gap:17px;width:min(210px,100%);height:253px;background:linear-gradient(155deg,#23436399,#0a192ddd);border-radius:14px}
+.card:hover{box-shadow:0 12px 40px #0004,inset 0 -3px #ffc565}
+i{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;font:42px sao;background:linear-gradient(140deg,var(--tone),#0b1930);outline:1px solid var(--tone);outline-offset:5px;margin-bottom:10px}
+b{max-width:170px;overflow-wrap:anywhere}
+.card small{letter-spacing:1px;font-size:11px;color:#c3d7ed}
+.card:last-child{border-style:dashed;color:#ffd17a;background:#0a1a2c66}
+dialog{background:#10233a;color:white;border:1px solid #597693;border-radius:16px;padding:30px;width:min(420px,94vw)}
+dialog::backdrop{background:#020a16cc}
+input{display:block;width:100%;margin:12px 0 20px}
+.primary{background:#ffc565;color:#10233a}
+.primary:hover,.primary:focus{background:#ffdb95}
+footer{font-size:14px;justify-content:center}
+</style>
+<header><strong><em>◆</em> SAO WORLD <em>OVERLAY</em></strong><small>Maquette locale</small></header>
+<main><em>━━━━　◇　━━━━</em><h1>Choisis un profil</h1><p>Tous les membres peuvent piloter chaque overlay.</p>
+<section id="cards"></section></main>
+<footer>Profils de démonstration · Aucun changement sur le direct</footer>
+<dialog id="panel"><form id="form"><h2 id="heading"></h2><p id="info"></p>
+<section id="controls"><p>Scène de test</p><div id="scenes" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px"></div></section><label id="field">Pseudo<input required maxlength="18" autocomplete="off" id="nickname" pattern=".*\S.*"></label>
+<button type="button" id="back">Retour</button> <button class="primary" id="create">Créer le profil</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id)
+const profiles=[['Perfection','Mon profil','#c68c36'],['SAO World','Guilde','#368ba1'],['Luna','Amie · Exemple','#916cc9']]
+let extra=[]
+try{extra=JSON.parse(localStorage.getItem('saoDemoProfiles')||'[]')}catch{}
+function show(profile){
+ el('heading').textContent=profile?profile[0]:'Nouveau profil'
+ el('info').textContent=profile?'Contrôle complet · Simulation locale':'Ce profil de test restera dans ce navigateur.'
+ el('controls').hidden=!profile
+ el('nickname').disabled=!!profile
+ if(profile){
+ const scenes=el('scenes')
+ scenes.replaceChildren()
+ for(const scene of ['Début','Jeu','Pause','Fin']){
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.textContent=scene
+ btn.onclick=()=>{
+ profile[3]=scene
+ for(const item of scenes.children)item.classList.toggle('primary',item===btn)
+ }
+ scenes.append(btn)
+ if((profile[3]||'Début')===scene)btn.className='primary'
+ }
+ }
+ el('field').hidden=el('create').hidden=!!profile
+ el('nickname').value=''
+ el('nickname').setCustomValidity('')
+ el('panel').showModal()
+}
+function render(){
+ el('cards').replaceChildren()
+ for(const profile of [...profiles,...extra,null]){
+ const [name,role,tone]=profile||['Créer un profil','Nouveau','#b58842']
+ const button=document.createElement('button')
+ button.className='card'
+ button.style.setProperty('--tone',tone)
+ button.innerHTML='<i></i><b></b><small></small>'
+ button.children[0].textContent=profile?Array.from(name)[0].toUpperCase():'＋'
+ button.children[1].textContent=name
+ button.children[2].textContent=role
+ button.onclick=()=>show(profile)
+ el('cards').append(button)
+ }
+}
+el('back').onclick=()=>el('panel').close()
+el('nickname').oninput=e=>e.target.setCustomValidity('')
+el('form').onsubmit=e=>{
+ e.preventDefault()
+ const input=el('nickname'),name=input.value.trim()
+ if([...profiles,...extra].some(p=>p[0].toLowerCase()===name.toLowerCase())){
+ input.setCustomValidity('Ce pseudo existe déjà.');input.reportValidity();return
+ }
+ extra.push([name,'Profil de test','#378a83'])
+ try{localStorage.setItem('saoDemoProfiles',JSON.stringify(extra))}catch{alert('Profil temporaire uniquement.')}
+ render();el('panel').close()
+}
+render()
+</script></html>
+
+

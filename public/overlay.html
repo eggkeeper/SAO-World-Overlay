@@ -1,0 +1,102 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><link rel="stylesheet" href="css/sao.css"><link rel="stylesheet" href="css/overlay.css"><style>.sao-item{overflow-wrap:anywhere}.no-motion *{animation:none!important}.no-hex .bg-hexgrid,.no-hex .bg-hexwave{display:none!important}.st-title{white-space:nowrap}.ticker-track{will-change:transform}#sceneVeil{position:fixed;inset:0;background:#080f1c;opacity:0;pointer-events:none;z-index:99999;transition:opacity 180ms ease-in-out;will-change:opacity}.scene.active .anim,.scene.active .anim-pop,.scene.active .anim-unfold,.scene.active .anim-slide{animation-duration:.32s;animation-delay:0s}.hw{animation:none!important;background:rgba(255,60,60,.13)}.bg-hexgrid{will-change:transform}body:not(.full) #bg{display:none}body.scene-changing .bg-hexgrid{animation-play-state:paused} .sao-item.timed-item{display:grid;grid-template-columns:5ch 20px minmax(0,1fr);align-items:center;gap:10px;text-align:left}.schedule-time{color:#9edcff;font-variant-numeric:tabular-nums;white-space:nowrap}.schedule-diamond{color:#83b9db;text-align:center}.schedule-activity{min-width:0;overflow-wrap:anywhere}#scheduleList .schedule-time{color:#244967;font-weight:700}#scheduleList .schedule-diamond{color:#56758b}#scheduleList .sao-item.active .schedule-time,#scheduleList .sao-item.active .schedule-diamond{color:#342300}#scheduleList .sao-item{transition:background-color .35s ease,color .35s ease,box-shadow .35s ease,border-color .35s ease}#scheduleList .sao-item .schedule-time,#scheduleList .sao-item .schedule-diamond{transition:color .35s ease}#scheduleList .schedule-detail{display:block;font-size:.72em;line-height:1.25;margin-top:4px;color:#46515b;font-weight:400;white-space:normal;overflow-wrap:anywhere}#scheduleList .sao-item.active .schedule-detail{color:#523400}#scheduleList .sao-item:has(.schedule-detail){height:auto;min-height:0;padding-top:10px;padding-bottom:10px}#scheduleList .sao-item.timed-item:has(.schedule-detail){align-items:start}#gameReminder{position:absolute;top:36px;right:36px;width:470px;max-height:900px;overflow:hidden;box-sizing:border-box;padding:12px;background:rgba(12,21,35,.95);border:1px solid #71899d;z-index:90;pointer-events:none;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .28s ease,transform .28s ease,visibility .28s}#gameReminder.visible{opacity:1;visibility:visible;transform:translateX(0)}body.full #gameReminder{visibility:hidden;opacity:0}#gameReminder .menu-panel__head{margin-bottom:8px}#gameReminder .sao-item{font-size:23px;min-height:0;height:auto;padding:8px 12px;box-sizing:border-box}#gameReminder .schedule-time{color:#244967;font-weight:700}#gameReminder .schedule-diamond{color:#56758b}#gameReminder .schedule-detail{display:block;font-size:.72em;line-height:1.2;color:#46515b;margin-top:3px}#gameReminder .sao-item.active .schedule-time,#gameReminder .sao-item.active .schedule-diamond,#gameReminder .sao-item.active .schedule-detail{color:#342300}#gameReminder .sao-item.active{color:#fff}#gameReminder .sao-item.timed-item{grid-template-columns:5ch 16px minmax(0,1fr);gap:7px}body.no-motion #gameReminder{transition:none}#gameReminder .menu-panel__head{display:flex;align-items:center}#reminderCountdown{margin-left:auto;color:#eeb34e;font-size:20px;letter-spacing:1px;font-variant-numeric:tabular-nums;white-space:nowrap}#quizQuestion,#quizBoard{position:absolute;z-index:89;pointer-events:none;display:none;background:rgba(12,21,35,.95);border:1px solid #71899d;padding:14px;box-sizing:border-box;color:white}#quizQuestion{top:36px;left:50%;transform:translateX(-50%);width:850px;text-align:center}#quizQuestionText{font-size:34px;overflow-wrap:anywhere;white-space:pre-wrap}#quizBoard{top:36px;left:36px;width:340px}#quizBoard .sao-item{display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:25px;height:auto;min-height:0;color:#24354a}#quizBoard .sao-item.active{color:#342300}#quizBoard .quizName{flex:1;overflow-wrap:anywhere}#quizAward{color:#ffcb69;font-size:26px;text-align:center;min-height:0;overflow-wrap:anywhere}#quizAward:empty{display:none}#quizAward.pop{animation:quizPop 2.2s ease both}@keyframes quizPop{0%{opacity:0;transform:translateY(8px)}15%,80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}#quizQuestion{top:50%;left:50%;transform:translate(-50%,-50%);width:760px;padding:0;border:1px solid #a6b8c6;background:rgba(15,26,40,.97);box-shadow:0 6px 24px #0005;max-height:820px;overflow:hidden}#quizQuestion .menu-panel__head{justify-content:center;margin:0;padding:16px;background:linear-gradient(#f4f5f6,#d4dce2);color:#293d50;border-bottom:2px solid #d6a64c;letter-spacing:3px}#quizQuestionText{padding:30px 32px;line-height:1.35;max-height:680px;overflow:hidden}#quizBoard{top:50%;left:36px;transform:translateY(-50%);width:340px;max-height:900px;overflow:hidden}#quizQuestion.quiz-open{animation:quizWindow .48s cubic-bezier(.2,.8,.2,1) both}#quizQuestion.quiz-open #quizQuestionText{animation:quizText .26s .19s ease-out both}#quizBoard.quiz-open{animation:quizBoardOpen .35s ease-out both}@keyframes quizWindow{0%{opacity:0;transform:translate(-50%,-50%) scale(.88,.035)}35%{opacity:1;transform:translate(-50%,-50%) scale(1,.035)}100%{opacity:1;transform:translate(-50%,-50%) scale(1,1)}}@keyframes quizText{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes quizBoardOpen{from{opacity:0;transform:translate(-12px,-50%)}to{opacity:1;transform:translate(0,-50%)}}#quizQuestion.quiz-close{animation:quizWindow .48s cubic-bezier(.2,.8,.2,1) reverse both}#quizQuestion.quiz-close #quizQuestionText{animation:quizText .26s ease-in reverse both}#quizBoard.quiz-close{animation:quizBoardOpen .35s ease-in reverse both}#quizAnswer{position:absolute;z-index:89;pointer-events:none;display:none;left:50%;width:760px;transform:translateX(-50%);box-sizing:border-box;background:rgba(15,26,40,.97);border:1px solid #a6b8c6;color:#f4cb77;text-align:center;overflow:hidden}#quizAnswer .menu-panel__head{justify-content:center;margin:0;padding:12px;background:linear-gradient(#ffd17a,#e9a323);color:#293024;letter-spacing:3px}#quizAnswerText{padding:18px 24px;font-size:30px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}#quizAnswer.quiz-open{animation:answerWindow .48s cubic-bezier(.2,.8,.2,1) both}#quizAnswer.quiz-close{animation:answerWindow .48s cubic-bezier(.2,.8,.2,1) reverse both}@keyframes answerWindow{0%{opacity:0;transform:translateX(-50%) scale(.12,.015)}35%{opacity:1;transform:translateX(-50%) scale(1,.015)}100%{opacity:1;transform:translateX(-50%) scale(1,1)}}#quizBoard{left:36px;transform:translate(0,-50%) scale(1);transform-origin:center;transition:left .65s cubic-bezier(.22,.75,.22,1),transform .65s cubic-bezier(.22,.75,.22,1);max-height:900px}#quizBoard.centered{left:50%;transform:translate(-50%,-50%) scale(1.65);max-height:580px}#quizBoard.centered .quizName{min-width:0}#quizBoard.quiz-open{animation:boardFadeIn .35s ease-out both}#quizBoard.quiz-close{animation:boardFadeIn .35s ease-in reverse both}@keyframes boardFadeIn{from{opacity:0;translate:-12px 0}to{opacity:1;translate:0 0}}body.no-motion #quizBoard{transition:none}#imagePopup{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:none;z-index:92;pointer-events:none;background:#111927;border:1px solid #a6b8c6;box-shadow:0 6px 24px #0005;padding:8px;box-sizing:border-box;overflow:hidden}#imagePopup .menu-panel__head{justify-content:center;margin:0 0 8px;padding:12px;background:linear-gradient(#f4f5f6,#d4dce2);color:#293d50;border-bottom:2px solid #d6a64c;letter-spacing:3px}#imagePopup img{display:block;max-width:1250px;max-height:740px;width:auto;height:auto;object-fit:contain}#imagePopup.quiz-open{animation:quizWindow .48s cubic-bezier(.2,.8,.2,1) both}#imagePopup.quiz-close{animation:quizWindow .48s cubic-bezier(.2,.8,.2,1) reverse both}#gameReminder{transform:none;transition:none;transform-origin:center;visibility:hidden;opacity:0}#gameReminder.visible{visibility:visible;opacity:1;transform:none;animation:reminderWindow .48s cubic-bezier(.2,.8,.2,1) both}#gameReminder.closing{visibility:visible;opacity:1;animation:reminderWindow .48s cubic-bezier(.2,.8,.2,1) reverse both}@keyframes reminderWindow{0%{opacity:0;transform:scale(.88,.035)}35%{opacity:1;transform:scale(1,.035)}100%{opacity:1;transform:scale(1,1)}}body.full #gameReminder{visibility:hidden!important;opacity:0!important;animation:none!important}.imagePosition{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--image-scale,1));transform-origin:center;transition:left .65s cubic-bezier(.22,.75,.22,1),transform .65s cubic-bezier(.22,.75,.22,1);z-index:92;pointer-events:none}.imageWindow{display:none;background:#111927;border:1px solid #a6b8c6;box-shadow:0 6px 24px #0005;padding:8px;box-sizing:border-box;overflow:hidden}.imageWindow .menu-panel__head{justify-content:center;margin:0 0 8px;padding:12px;background:linear-gradient(#f4f5f6,#d4dce2);color:#293d50;border-bottom:2px solid #d6a64c;letter-spacing:3px;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}.imageWindow img{display:block;max-width:1250px;max-height:740px;width:auto;height:auto;object-fit:contain}.imageWindow.quiz-open{animation:reminderWindow .48s cubic-bezier(.2,.8,.2,1) both}.imageWindow.quiz-close{animation:reminderWindow .48s cubic-bezier(.2,.8,.2,1) reverse both}body.no-motion .imagePosition{transition:none}#gameReminder.closing{animation:reminderClose .48s cubic-bezier(.2,.8,.2,1) both;visibility:visible;opacity:1}@keyframes reminderClose{0%{opacity:1;transform:scale(1,1)}65%{opacity:1;transform:scale(1,.035)}100%{opacity:0;transform:scale(.88,.035)}}.imagePosition{width:max-content;max-width:none}.imageWindow img{max-width:100%;margin:auto}
+/* SAO leaderboard reveal: clipping preserves the independent position/scale transition. */
+#quizBoard.quiz-open{animation:boardSaoOpen .48s cubic-bezier(.2,.8,.2,1) both}
+#quizBoard.quiz-close{animation:boardSaoClose .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes boardSaoOpen{0%{opacity:0;clip-path:inset(48.25% 44%)}35%{opacity:1;clip-path:inset(48.25% 0)}100%{opacity:1;clip-path:inset(0 -30px -30px -30px)}}
+@keyframes boardSaoClose{0%{opacity:1;clip-path:inset(0 -30px -30px -30px)}65%{opacity:1;clip-path:inset(48.25% 0)}100%{opacity:0;clip-path:inset(48.25% 44%)}}
+</style><body><svg aria-hidden="true" height="0" style="position:absolute" width="0">
+<defs>
+<symbol id="i-user" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></g></symbol>
+<symbol id="i-party" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"></path><circle cx="17" cy="9" r="2.6"></circle><path d="M17 14.6c2.6 0 4.5 1.6 4.5 4.4"></path></g></symbol>
+<symbol id="i-map" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z"></path><circle cx="12" cy="10" r="2.6"></circle></g></symbol>
+<symbol id="i-mail" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M3.5 6.5 12 13l8.5-6.5"></path></g></symbol>
+<symbol id="i-gear" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"></path></g></symbol>
+<symbol id="i-mic" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><rect height="11.5" rx="3" width="6" x="9" y="2.5"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"></path></g></symbol>
+<symbol id="i-sword" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M20.5 3.5 10 14l-2-2L18.5 1.5z" transform="translate(0 2)"></path><path d="M6 13l5 5M8.5 15.5 4 20M3 19l2 2"></path></g></symbol>
+<symbol id="i-trophy" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0z"></path><path d="M7.5 5.5H4.5a3 3 0 0 0 3.2 4.2M16.5 5.5h3a3 3 0 0 1-3.2 4.2M12 13v4M8 20.5h8M9.5 17h5"></path></g></symbol>
+<symbol id="i-info" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M12 10.5v7"></path><circle cx="12" cy="6.5" fill="currentColor" r=".6"></circle></g></symbol>
+<symbol id="i-warn" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M12 5v9"></path><circle cx="12" cy="18.5" fill="currentColor" r=".6"></circle></g></symbol>
+<symbol id="i-star" viewbox="0 0 24 24"><path d="M12 2.5l2.7 6.2 6.8.6-5.2 4.5 1.6 6.7L12 17l-5.9 3.5 1.6-6.7L2.5 9.3l6.8-.6z" fill="currentColor"></path></symbol>
+<symbol id="i-crown" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 8.5l4.6 4.2L12 5l4.4 7.7L21 8.5 19.2 18H4.8z"></path><path d="M5 21h14"></path></g></symbol>
+<symbol id="i-cam" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><rect height="12" rx="2" width="13" x="2.5" y="6"></rect><path d="M15.5 10.5l6-3.5v10l-6-3.5z"></path></g></symbol>
+</defs>
+</svg><div id="stage">
+<!-- Décor des écrans plein écran -->
+<div id="bg">
+<div class="bg-sky"></div>
+<div class="bg-rays"></div>
+<div class="bg-hexgrid"></div>
+
+<div class="bg-hexwave" id="hexwave"></div><div class="bg-horizon"></div><canvas id="particles" width="1920" height="1080"></canvas>
+
+<div class="bg-vignette"></div>
+</div>
+<!-- ================= SCÈNE : EN JEU ================= -->
+<div class="imagePosition" id="imagePosition1"><aside class="imageWindow" id="imagePopup1"><div class="menu-panel__head" id="imageHeading1"></div><img id="imageContent1" alt=""></aside></div><div class="imagePosition" id="imagePosition2"><aside class="imageWindow" id="imagePopup2"><div class="menu-panel__head" id="imageHeading2"></div><img id="imageContent2" alt=""></aside></div><aside id="quizQuestion"><div class="menu-panel__head" id="quizTitle">GIVEAWAY — QUESTION</div><div id="quizQuestionText"></div></aside><aside id="quizAnswer"><div class="menu-panel__head">RÉPONSE ◇ ANSWER</div><div id="quizAnswerText"></div></aside><aside id="quizBoard"><div class="menu-panel__head">CLASSEMENT</div><div id="quizRows" class="sao-list"></div><div id="quizAward"></div></aside><aside id="gameReminder"><div class="menu-panel__head"><svg><use href="#i-sword"></use></svg> PROGRAMME <span id="reminderCountdown">00:15</span></div><div class="sao-list" id="gameSchedule"></div></aside>
+
+<!-- ================= SCÈNE : COMMENCE BIENTÔT ================= -->
+<section class="scene full" data-scene="starting" id="scene-starting">
+<div class="st-left">
+<div class="kicker anim" style="--d:.1s"><i class="sao-diamond"></i> <span data-t="event.floor"></span></div>
+<div class="st-event anim" data-t="event.name" style="--d:.2s">PERFECTION</div>
+<div class="st-sub anim" data-t="event.subtitle" style="--d:.3s">[PF] EggKeeper</div>
+<h1 class="st-title anim" data-t="screens.startingTitle" style="--d:.45s">LINK START</h1>
+<p class="st-text anim" data-t="screens.startingText" style="--d:.6s">Le stream va bientôt commencer</p>
+<div class="sao-window timer-win anim-unfold" style="--d:.8s">
+<div class="sao-window__head" data-t="timer.label">Le tournoi commence dans</div>
+<div class="sao-window__body">
+<div class="timer-digits" data-timer="" data-v="00:00"><span>0</span><span>0</span><i>:</i><span>0</span><span>0</span></div>
+<div class="timer-bar"><i data-timer-bar="" style="width: 100%;"></i></div>
+</div>
+</div>
+</div>
+<div class="st-menu">
+
+<div class="menu-panel anim-slide" style="--d:1s">
+<div class="menu-panel__head"><svg><use href="#i-sword"></use></svg> PROGRAMME</div>
+<div class="sao-list" id="scheduleList"><div class="sao-item active"><span class="si-empty">Aucun match programmé</span></div></div>
+</div>
+</div>
+</section>
+<!-- ================= SCÈNE : PAUSE ================= -->
+<section class="scene full" data-scene="brb" id="scene-brb">
+<div class="brb-band top"><div class="band-track" data-band="">ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ </div></div>
+<div class="brb-center">
+<div class="brb-kicker anim" style="--d:.15s"><span class="warn-hex"><svg><use href="#i-warn"></use></svg></span> ANNONCE SYSTÈME</div>
+<h1 class="brb-title anim" data-t="screens.brbTitle" style="--d:.3s">PAUSE</h1>
+<p class="brb-text anim" data-t="screens.brbText" style="--d:.45s">Le stream reprend dans quelques instants</p>
+<div class="brb-timer anim" id="brbTimer" style="--d: .6s; visibility: hidden;">Retour dans <b data-timer="" data-v="00:00"><span>0</span><span>0</span><i>:</i><span>0</span><span>0</span></b></div>
+</div>
+<div class="brb-band bottom"><div class="band-track" data-band="">ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ ANNONCE SYSTÈME ◆ PAUSE ◆ </div></div>
+</section>
+<!-- ================= SCÈNE : DUEL (VERSUS) ================= -->
+
+<!-- ================= SCÈNE : BRACKET ================= -->
+
+<!-- ================= SCÈNE : VAINQUEUR ================= -->
+
+<!-- ================= SCÈNE : FIN ================= -->
+<section class="scene full" data-scene="end" id="scene-end">
+<div class="end-wrap">
+<div class="kicker anim" style="--d:.1s"><i class="sao-diamond"></i> <span data-t="event.name">PERFECTION</span></div>
+<h1 class="end-title anim" data-t="screens.endTitle" style="--d:.25s">MERCI D'AVOIR REGARDÉ</h1>
+<p class="end-text anim" data-t="screens.endText" style="--d:.4s">À très bientôt</p>
+<div class="sao-window logout-win anim-unfold" style="--d:.8s">
+<div class="sao-window__head">LOG OUT</div>
+<div class="sao-window__body"><p>Voulez-vous vraiment vous déconnecter ?</p></div>
+<div class="sao-window__foot"><span class="sao-round ok pulse"></span><span class="sao-round no"></span></div>
+</div>
+<div class="end-socials anim" data-t="screens.socials" style="--d:1.1s">twitch.tv/eggkeeper1  ◆  @EggKeeper</div>
+</div>
+</section>
+<!-- Cadre caméra : l'intérieur reste transparent, la source caméra OBS se place dessous -->
+
+<!-- Calques globaux -->
+<div class="ticker show" id="ticker">
+<div class="ticker-label"><i class="sao-diamond"></i> INFO</div>
+<div class="ticker-viewport"><div class="ticker-track" id="tickerTrack" style="--dur: 32.6s;"></div></div>
+</div>
+
+
+
+</div><script src="overlay.js?v=30"></script></body></html>
