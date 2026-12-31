@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.2.0','Images jusqu’à 50 Mo et vidéos jusqu’à 250 Mo avec lecture, pause et navigation dans la scène En jeu.'],
  ['3.1.3','Dans Quizz, les questions et réponses sont réunies. Chaque rubrique se replie indépendamment.'],
  ['3.1.2','Rubrique Quizz renommée et commandes du classement regroupées au-dessus du pseudo.'],
  ['3.1.1','Accès à l’historique depuis le numéro de version.'],
@@ -91,7 +92,7 @@ async function github(code,verifier,env){
 export async function gateway(req,env){
  const url=new URL(req.url),path=url.pathname
  const room=env.ROOM.get(env.ROOM.idFromName('main'))
- const api=['/api/state','/api/image','/api/live'].includes(path)
+ const api=['/api/state','/api/image','/api/media','/api/live'].includes(path)
 
  const profile=url.searchParams.get('profile')??'main'
  const profiles=async()=>await (await room.fetch(origin+'/internal/profiles')).json()
