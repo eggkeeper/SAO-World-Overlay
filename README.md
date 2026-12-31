@@ -13,3 +13,10 @@ Avec Node.js installé, lance `npx wrangler dev` à la racine. Seul /overlay.htm
 
 Crée une branche par modification et propose une pull request. Un commit ne déploie rien automatiquement.
 
+
+## Numérotation à partir de v3.1.0
+
+Pour un changement courant, Wrangler lance automatiquement node version.cjs (3.1.0 → 3.1.1).
+Pour une évolution importante, lancer node version.cjs minor (3.1.1 → 3.2.0).
+Pour une refonte majeure, lancer node version.cjs major (3.2.0 → 4.0.0).
+Choisir le niveau après les modifications et avant la première compilation Wrangler. Inclure version.json dans le commit. Une compilation identique conserve le numéro.
