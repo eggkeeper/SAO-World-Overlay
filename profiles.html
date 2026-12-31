@@ -44,7 +44,7 @@ dialog{max-height:90dvh;overflow:auto;padding:24px}dialog h2{margin:0}dialog p{f
 #error{color:#ffb29c}#clear{padding:6px 10px;font-size:14px}
 </style>
 <header><strong><em>◆</em> SAO WORLD <em>OVERLAY</em></strong><form method="post" action="/auth/logout"><button>Déconnexion</button></form></header>
-<main><em>━━━━　◇　━━━━</em><h1>Choisis un profil</h1><p>Tous les membres peuvent piloter chaque overlay.</p>
+<main><h1>Choisis un profil</h1><p>Tous les membres peuvent piloter chaque overlay.</p>
 <section id="cards"></section></main>
 
 <footer id="notice" role="status"></footer>
@@ -142,7 +142,7 @@ function render(list){
   actions.className='actions'
   if(p){
    const edit=document.createElement('button')
-   edit.textContent='Modifier'
+   edit.textContent='Modifier';edit.style.cssText='color:#ffd17a;border-color:#b88a43;background:#172b40'
    edit.setAttribute('aria-label','Modifier '+p.name)
    edit.onclick=()=>show(p,'edit')
    actions.append(edit)
