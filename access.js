@@ -1,0 +1,91 @@
+import panel from './control.html'
+const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
+const callback=origin+'/auth/callback'
+const base={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'}
+const html=(body,status=200)=>new Response(body,{status,headers:{...base,'Content-Type':'text/html; charset=utf-8'}})
+const deny=()=>new Response('Accès refusé. Reconnecte-toi sur /control.html.',{status:403,headers:base})
+const page=body=>html(`<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>SAO World Overlay</title><style>body{display:grid;place-items:center;min-height:100svh;margin:0;background:radial-gradient(ellipse at top,#193956,#050e1d);color:white;font:17px system-ui}main{background:#10233a;padding:32px;border:1px solid #43607b;border-radius:16px;max-width:80vw}b{color:#ffd17a;letter-spacing:3px}input,a,button{display:block;box-sizing:border-box;width:100%;margin-top:16px;padding:13px;border:0;border-radius:6px;font:inherit}button,a{background:#ffd17a;color:#10233a;text-align:center;text-decoration:none;cursor:pointer}</style><main><b>◇ SAO WORLD OVERLAY</b><h1>Panneau de contrôle</h1>${body}</main></html>`)
+const redirect=(location,value='',age=0)=>new Response(null,{status:303,headers:{...base,Location:location,'Set-Cookie':'__Host-sao='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age}})
+const bytes=s=>new TextEncoder().encode(s)
+const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+const random=()=>encode(crypto.getRandomValues(new Uint8Array(32)))
+const digest=s=>crypto.subtle.digest('SHA-256',bytes(s))
+async function session(req,env){
+ const key=await crypto.subtle.importKey('raw',bytes(JSON.stringify([env.GITHUB_CLIENT_SECRET,env.CONTROL_KEY])),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])
+ async function issue(stage,id,ttl){
+  const payload=[stage,id,Date.now()+ttl*1000].join('.')
+  return payload+'.'+encode(await crypto.subtle.sign('HMAC',key,bytes(payload)))
+ }
+ const token=req.headers.get('Cookie')?.match(/(?:^|; *)__Host-sao=([\w.-]+)/)?.[1]||''
+ const [stage,id,expiry,sig,...rest]=token.split('.')
+ if(!rest.length && +expiry>Date.now() && /^[\w-]{43}$/.test(sig||'')){
+  const signature=Uint8Array.from(atob(sig.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+  if(await crypto.subtle.verify('HMAC',key,signature,bytes([stage,id,expiry].join('.'))))return {stage,id,issue}
+ }
+ return {issue}
+}
+export async function checkCode(req,storage,env){
+ const key='attempts:'+req.headers.get('X-Account')
+ const match=crypto.subtle.timingSafeEqual(await digest(await req.text()),await digest(env.CONTROL_KEY))
+ const status=await storage.transaction(async tx=>{
+  let record=await tx.get(key)
+  if(!record||record.until<=Date.now())record={until:Date.now()+600000,count:0}
+  if(record.count>=5)return 429
+  if(match){await tx.delete(key);return 200}
+  record.count++
+  await tx.put(key,record)
+  return 403
+ })
+ return new Response(null,{status})
+}
+async function github(code,verifier,env){
+ const response=await fetch('https://github.com/login/oauth/access_token',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:callback,code_verifier:verifier})})
+ if(!response.ok)return
+ const token=await response.json()
+ if(!token.access_token)return
+ const user=await fetch('https://api.github.com/user',{headers:{Authorization:'Bearer '+token.access_token,'User-Agent':'SAO-World-Overlay'}})
+ if(user.ok)return (await user.json()).id
+}
+export async function gateway(req,env){
+ const url=new URL(req.url),path=url.pathname
+ const room=env.ROOM.get(env.ROOM.idFromName('main'))
+ const api=['/api/state','/api/image','/api/live'].includes(path)
+ if(api&&req.method==='GET')return room.fetch(req)
+ if(!api&&!path.startsWith('/auth/')&&!['/','/control','/control.html','/control/'].includes(path))return env.ASSETS.fetch(req)
+ if(url.origin!==origin||!env.CONTROL_KEY||!env.GITHUB_CLIENT_ID||!env.GITHUB_CLIENT_SECRET)return deny()
+ if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('Origin')!==origin))return deny()
+ const {stage,id,issue}=await session(req,env)
+ if(api){
+  if(stage!=='active'||req.headers.get('X-SAO')!=='1'||path==='/api/live')return deny()
+  const headers=new Headers(req.headers)
+  headers.set('Authorization','Bearer '+env.CONTROL_KEY)
+  return room.fetch(new Request(req,{headers}))
+ }
+ if(path==='/auth/logout'&&req.method==='POST')return redirect('/control.html')
+ if(path==='/auth/code'&&req.method==='POST'&&stage==='github'){
+  const code=(await req.formData()).get('code')
+  if(typeof code!=='string'||!code||code.length>512)return deny()
+  const result=await room.fetch(origin+'/internal/code',{method:'POST',headers:{'X-Account':id},body:code})
+  if(result.ok)return redirect('/control.html',await issue('active',id,28800),28800)
+  return redirect('/control.html?error='+result.status,await issue('github',id,600),600)
+ }
+ if(req.method!=='GET')return deny()
+ if(path==='/auth/start'){
+  const verifier=random(),state=random()
+  const query=new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,redirect_uri:callback,state,code_challenge:encode(await digest(verifier)),code_challenge_method:'S256'})
+  return redirect('https://github.com/login/oauth/authorize?'+query,state+'~'+verifier,600)
+ }
+ if(path==='/auth/callback'){
+  const pair=req.headers.get('Cookie')?.match(/(?:^|; *)__Host-sao=([\w-]{43})~([\w-]{43})(?:;|$)/)
+  if(!pair||url.searchParams.get('state')!==pair[1]||!url.searchParams.get('code'))return deny()
+  try{
+   const account=await github(url.searchParams.get('code'),pair[2],env)
+   if(Number.isSafeInteger(account))return redirect('/control.html',await issue('github',account,600),600)
+  }catch{}
+  return redirect('/control.html?error=github')
+ }
+ if(stage==='active')return html(panel)
+ if(stage==='github')return page(`<p>${url.searchParams.get('error')==='429'?'Trop de tentatives. Réessaie dans 10 minutes.':url.searchParams.has('error')?'Code incorrect.':'Connexion GitHub réussie.'}</p><form method="post" action="/auth/code"><label>Code du groupe<input required type="password" name="code" maxlength="512"></label><button>Ouvrir le panneau</button></form>`)
+ return page((url.searchParams.has('error')?'<p>Connexion interrompue. Réessaie.</p>':'')+'<p>Munis-toi du code partagé par le groupe.</p><a href="/auth/start">Se connecter avec GitHub</a>')
+}
+

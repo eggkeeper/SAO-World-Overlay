@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {timingSafeEqual} from 'node:crypto'
+crypto.subtle.timingSafeEqual=timingSafeEqual
+const panel=readFileSync('control.html','utf8')
+assert(!panel.includes('#key') && panel.split("'X-SAO'").length===3)
+const code=readFileSync('access.js','utf8').replace("import panel from './control.html'","const panel='private'")
+const {gateway,checkCode}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))
+const store=new Map()
+const env={GITHUB_CLIENT_ID:'test',GITHUB_CLIENT_SECRET:'fake',CONTROL_KEY:'fake',ROOM:{idFromName:x=>x,get:()=>({fetch:(r,o)=>o?checkCode(new Request(r,o),{transaction:f=>f({get:k=>store.get(k),put:(k,v)=>store.set(k,v),delete:k=>store.delete(k)})},env):new Response('room')})},ASSETS:{fetch:()=>new Response('obs')}}
+const origin='https://perfection-stream-manager.blyde-guillaume.workers.dev'
+let cookie=''
+const send=(path,body,source=origin)=>gateway(new Request(origin+path,{method:body?'POST':'GET',body,headers:{cookie,origin:source,'X-SAO':'1'}}),env)
+function save(r){cookie=r.headers.get('set-cookie').split(';')[0]}
+assert.equal(await (await send('/overlay.html')).text(),'obs')
+assert.equal((await send('/api/state','{}')).status,403)
+assert.equal((await send('/api/image','file')).status,403)
+assert.match(await (await send('/control.html')).text(),/Se connecter/)
+const start=await send('/auth/start')
+save(start)
+assert.equal((await send('/auth/callback?state=bad&code=x')).status,403)
+let account=1
+globalThis.fetch=async url=>Response.json(url.endsWith('/user')?{id:account}:{access_token:'test'})
+const login=async()=>{save(start);save(await send('/auth/callback?code=x&state='+new URL(start.headers.get('location')).searchParams.get('state')))}
+await login()
+assert.equal((await send('/api/state','{}')).status,403)
+const submit=value=>send('/auth/code',new URLSearchParams({code:value}))
+for(let i=0;i<5;i++)assert.match((await submit('bad')).headers.get('location'),/403/)
+assert.match((await submit('fake')).headers.get('location'),/429/)
+account=2
+await login()
+save(await submit('fake'))
+assert.equal(await (await send('/control.html')).text(),'private')
+assert.equal((await send('/api/state','{}')).status,200)
+assert.equal((await send('/api/state','{}','https://example.net')).status,403)
+env.CONTROL_KEY='changed'
+assert.equal((await send('/api/state','{}')).status,403)
+console.log('OK')
