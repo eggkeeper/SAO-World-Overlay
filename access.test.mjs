@@ -42,7 +42,7 @@ const rooms=new Map()
 env.ROOM.get=id=>{
  if(!rooms.has(id)){
   const db=new Map()
-  const storage={get:k=>db.get(k),put:(k,v)=>db.set(k,v),deleteAll:()=>db.clear(),transaction:f=>f(storage)}
+  const storage={get:k=>db.get(k),delete:k=>db.delete(k),put:(k,v)=>db.set(k,v),deleteAll:()=>db.clear(),transaction:f=>f(storage)}
   rooms.set(id,new Room({storage,getWebSockets:()=>[],blockConcurrencyWhile:f=>f()},env))
  }
  return {fetch:(req,opts)=>rooms.get(id).fetch(new Request(req,opts))}
@@ -60,6 +60,18 @@ assert.equal((await (await send(path)).json()).pseudo,create.name)
 assert.equal((await (await send(path,JSON.stringify({scene:'end'}))).json()).scene,'end')
 assert.equal((await (await send('/api/state')).json()).scene,'starting')
 assert.equal((await update({action:'delete',...list[0]})).status,400)
-assert.equal((await update({action:'delete',...list[3]})).status,200)
+const edit={action:'edit',version:list[3].version,id:list[3].id,name:'Nouveau nom',color:'#abcdef',photo:'data:image/jpeg;base64,/9j/2Q=='}
+const updated=(await (await update(edit)).json())[3]
+assert.equal(updated.id,list[3].id)
+assert.equal(updated.name,edit.name)
+assert.equal(updated.color,edit.color)
+assert.equal((await send(path)).status,200)
+const avatar='/api/profiles?avatar='+updated.photo
+assert.equal((await send(avatar)).status,200)
+assert.equal((await update(edit)).status,409)
+assert.equal((await update({...edit,version:updated.version,color:'bad'})).status,400)
+const cleared=(await (await update({...edit,version:updated.version,photo:null})).json())[3]
+assert.equal((await send(avatar)).status,404)
+assert.equal((await update({action:'delete',...cleared})).status,200)
 assert.equal((await send(path)).status,404)
 console.log('Profils OK')

@@ -70,7 +70,13 @@ export async function gateway(req,env){
  if(req.method!=='GET'&&(req.method!=='POST'||req.headers.get('Origin')!==origin))return deny()
  const {stage,id,issue}=await session(req,env)
  if(path==='/api/profiles'){
-  if(stage!=='active'||req.headers.get('X-SAO')!=='1')return deny()
+  if(stage!=='active')return deny()
+  const avatar=url.searchParams.get('avatar')
+  if(req.method==='GET'&&avatar){
+   const image=await room.fetch(origin+'/internal/profiles?avatar='+encodeURIComponent(avatar))
+   return new Response(image.body,{status:image.status,headers:{...base,'Content-Type':'image/jpeg','Cross-Origin-Resource-Policy':'same-origin'}})
+  }
+  if(req.headers.get('X-SAO')!=='1')return deny()
   const input=req.method==='POST'?await req.json().catch(()=>null):null
   const result=await room.fetch(origin+'/internal/profiles',{method:req.method,body:req.method==='POST'?JSON.stringify(input):undefined})
   if(result.ok&&input?.action==='delete'){

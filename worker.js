@@ -6,16 +6,39 @@ async function registry(req,storage){
  const input=req.method==='POST'?await req.json().catch(()=>null):null
  return storage.transaction(async tx=>{
   const list=await tx.get('profiles')??initialProfiles
-  if(req.method==='GET')return Response.json(list)
+  if(req.method==='GET'){
+   const avatar=new URL(req.url).searchParams.get('avatar')
+   if(!avatar)return Response.json(list)
+   const photo=list.some(x=>x.photo===avatar)&&await tx.get('avatar:'+avatar)
+   if(!photo)return new Response(null,{status:404})
+   return new Response(photo,{headers:{'Content-Type':'image/jpeg'}})
+  }
   const name=typeof input?.name==='string'?input.name.normalize().trim():''
-  if(input?.action==='create'){
+  if(input?.action==='create'||input?.action==='edit'){
+   const old=input.action==='edit'?list.find(x=>x.id===input.id):null
+   if(input.action==='edit'&&!old)return new Response('Profil introuvable.',{status:404})
+   if(old&&input.version!==old.version)return new Response('Profil modifié ailleurs. Ferme cette fenêtre et actualise la page.',{status:409})
    if(!name||name.length>24||/[<>\x00-\x1f]/.test(name))return new Response('Pseudo invalide',{status:400})
-   if(list.some(x=>x.name.toLowerCase()===name.toLowerCase()))return new Response('Ce profil existe déjà.',{status:409})
-   const next=[...list,{name,id:crypto.randomUUID()}]
+   if(list.some(x=>x.id!==old?.id&&x.name.toLowerCase()===name.toLowerCase()))return new Response('Ce profil existe déjà.',{status:409})
+   if(input.color!==undefined&&(typeof input.color!=='string'||!/^#[0-9a-f]{6}$/i.test(input.color)))return new Response('Couleur invalide.',{status:400})
+   const entry={...old,name,id:old?.id??crypto.randomUUID(),version:crypto.randomUUID(),color:input.color??old?.color}
+   if(input.photo!==undefined){
+    if(input.photo!==null){
+     if(typeof input.photo!=='string'||input.photo.length>120000||!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(input.photo))return new Response('Photo invalide.',{status:400})
+     let bytes
+     try{bytes=Uint8Array.from(atob(input.photo.split(',')[1]),c=>c.charCodeAt(0))}catch{return new Response('Photo invalide.',{status:400})}
+     entry.photo=crypto.randomUUID()
+     await tx.put('avatar:'+entry.photo,bytes)
+    }else delete entry.photo
+    if(old?.photo)await tx.delete('avatar:'+old.photo)
+   }
+   const next=old?list.map(x=>x.id===old.id?entry:x):[...list,entry]
    await tx.put('profiles',next)
    return Response.json(next)
   }
   if(input?.action==='delete'&&input.id!=='main'&&list.some(x=>x.id===input.id&&x.name===name)){
+   const removed=list.find(x=>x.id===input.id)
+   if(removed.photo)await tx.delete('avatar:'+removed.photo)
    const next=list.filter(x=>x.id!==input.id)
    await tx.put('profiles',next)
    return Response.json(next)

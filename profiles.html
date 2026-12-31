@@ -21,7 +21,7 @@ button:hover,button:focus-visible{border-color:#ffca66;background:#233950;transf
 i{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;font:42px sao;background:linear-gradient(140deg,var(--tone),#0b1930);outline:1px solid var(--tone);outline-offset:5px;margin-bottom:10px}
 b{max-width:170px;overflow-wrap:anywhere}
 .card small{letter-spacing:1px;font-size:11px;color:#c3d7ed}
-.card:last-child{border-style:dashed;color:#ffd17a;background:#0a1a2c66}
+.wrap:last-child .card{border-style:dashed;color:#ffd17a;background:#0a1a2c66}
 dialog{background:#10233a;color:white;border:1px solid #597693;border-radius:16px;padding:30px;width:min(420px,94vw)}
 dialog::backdrop{background:#020a16cc}
 input{display:block;width:100%;margin:12px 0 20px}
@@ -31,6 +31,17 @@ footer{font-size:14px;justify-content:center}
 
 .wrap{display:grid;gap:12px;justify-items:center}.card{width:210px}.remove{font-size:14px;color:#bed3e9;background:transparent;border:0}.remove:hover{color:#ffb5a1}
 #cards{align-items:start}#notice{color:#ffce85}dialog button{margin:4px}dialog b{overflow-wrap:anywhere}
+
+i{overflow:hidden;color:color-mix(in srgb,var(--tone) 45%,white);background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 72%,#091424),#091424)}
+i img{width:100%;height:100%;object-fit:cover}
+.actions{display:flex;gap:4px}.actions button{padding:8px 13px;font-size:14px}
+dialog{max-height:90dvh;overflow:auto;padding:24px}dialog h2{margin:0}dialog p{font-size:14px}
+#preview{margin:18px auto}#photo{font-size:13px;padding:8px;margin:6px 0}
+#color{width:50px;height:40px;padding:3px;margin:0;cursor:pointer}
+.palette{display:flex;align-items:center;gap:6px;margin:10px 0 16px;flex-wrap:wrap}
+.palette button{background:var(--swatch);width:28px;height:28px;border-radius:50%;padding:0;margin:0;border:2px solid #ffffff50}
+.palette button[aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#error{color:#ffb29c}#clear{padding:6px 10px;font-size:14px}
 </style>
 <header><strong><em>◆</em> SAO WORLD <em>OVERLAY</em></strong><form method="post" action="/auth/logout"><button>Déconnexion</button></form></header>
 <main><em>━━━━　◇　━━━━</em><h1>Choisis un profil</h1><p>Tous les membres peuvent piloter chaque overlay.</p>
@@ -38,20 +49,79 @@ footer{font-size:14px;justify-content:center}
 
 <footer id="notice" role="status"></footer>
 <dialog id="dialog"><form id="form"><h2 id="heading"></h2><p id="info"></p>
-<label id="label">Nom du profil<input required maxlength="24" autocomplete="off" id="nickname"></label>
+<div id="editor"><i id="preview"></i><label id="label">Nom du profil<input required maxlength="24" autocomplete="off" id="nickname"></label>
+<label for="color">Couleur de la pastille</label>
+<div class="palette" id="palette"><input type="color" id="color"></div>
+<label>Photo de profil<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+<button type="button" id="clear">Retirer la photo</button></div>
 <p id="error" role="alert"></p>
 <button type="button" id="back">Annuler</button><button class="primary" id="save">Créer</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id)
-let selected=null,revision=0
-function show(p){
- selected=p
- $('heading').textContent=p?'Supprimer '+p.name+' ?':'Créer un profil'
- $('info').textContent=p?'Ses réglages et ses images seront supprimés pour tout le groupe. Son lien OBS cessera de fonctionner.':'Ce profil sera accessible à tout le groupe avec son propre lien OBS.'
- $('label').hidden=$('nickname').disabled=!!p
- $('nickname').value=''
+let selected=null,revision=0,mode,photo,job=0
+const tone=p=>p?.color||({main:'#c68c36',guild:'#368ba1',luna:'#916cc9'}[p?.id]||'#378a83')
+const imageUrl=p=>p?.photo?'/api/profiles?avatar='+encodeURIComponent(p.photo):''
+function badge(el,name,color,url){
+ el.style.setProperty('--tone',color)
+ const initial=Array.from(name.trim())[0]?.toUpperCase()||'＋'
+ el.textContent=initial
+ if(url){
+  const img=new Image()
+  img.alt=''
+  img.onerror=()=>{if(el.contains(img))el.textContent=initial}
+  img.src=url
+  el.replaceChildren(img)
+ }
+}
+function preview(){
+ const url=photo===undefined?imageUrl(selected):photo
+ badge($('preview'),$('nickname').value,$('color').value,url)
+ $('clear').hidden=!url
+ for(const b of $('palette').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===$('color').value))
+}
+for(const [name,value] of Object.entries({Or:'#c68c36',Bleu:'#368ba1',Violet:'#916cc9',Vert:'#378a83',Rose:'#db6389',Rouge:'#d94444'})){
+ const b=document.createElement('button')
+ b.type='button';b.value=value;b.setAttribute('aria-label',name)
+ b.style.setProperty('--swatch',value)
+ b.onclick=()=>{$('color').value=value;preview()}
+ $('palette').append(b)
+}
+$('nickname').oninput=$('color').oninput=preview
+$('clear').onclick=()=>{job++;photo=null;$('photo').value='';$('save').disabled=false;$('error').textContent='';preview()}
+$('photo').onchange=async()=>{
+ const file=$('photo').files[0]
+ if(!file)return
+ const token=++job
+ $('save').disabled=true
  $('error').textContent=''
- $('save').textContent=p?'Supprimer définitivement':'Créer'
+ try{
+  if(file.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+  const bitmap=await createImageBitmap(file)
+  if(job!==token){bitmap.close();return}
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=256
+  const ctx=canvas.getContext('2d'),size=Math.min(bitmap.width,bitmap.height)
+  ctx.fillStyle=$('color').value;ctx.fillRect(0,0,256,256)
+  ctx.drawImage(bitmap,(bitmap.width-size)/2,(bitmap.height-size)/2,size,size,0,0,256,256)
+  bitmap.close()
+  photo=canvas.toDataURL('image/jpeg',0.85)
+  preview()
+ }catch{if(token===job){$('error').textContent='Choisis une image JPG, PNG ou WebP de 10 Mo maximum.';$('photo').value=''}}
+ finally{if(token===job)$('save').disabled=false}
+}
+function show(p,action='create'){
+ selected=p;mode=action;photo=undefined;job++
+ const del=mode==='delete'
+ $('heading').textContent=del?'Supprimer '+p.name+' ?':p?'Modifier le profil':'Créer un profil'
+ $('info').textContent=del?'Ses réglages et ses images seront supprimés pour tout le groupe. Son lien OBS cessera de fonctionner.':p?'Le lien OBS et les réglages du direct restent inchangés.':'Tous les membres du groupe pourront rejoindre ce profil.'
+ $('editor').hidden=$('nickname').disabled=del
+ $('nickname').value=p?.name||''
+ $('color').value=tone(p)
+ $('photo').value=''
+ $('error').textContent=''
+ $('save').disabled=false
+ $('save').textContent=del?'Supprimer définitivement':p?'Enregistrer':'Créer'
+ preview()
  $('dialog').showModal()
 }
 function render(list){
@@ -63,18 +133,28 @@ function render(list){
   card.className='card'
   card.style.setProperty('--tone',!p?'#b58842':p.id==='main'?'#c68c36':p.id==='guild'?'#368ba1':p.id==='luna'?'#916cc9':'#378a83')
   card.innerHTML='<i></i><b></b><small></small>'
-  card.children[0].textContent=p?Array.from(p.name)[0].toUpperCase():'＋'
+  if(p)badge(card.children[0],p.name,tone(p),imageUrl(p));else card.children[0].textContent='＋'
   card.children[1].textContent=p?p.name:'Créer un profil'
   card.children[2].textContent=p?'Rejoindre →':'Nouveau'
   card.onclick=()=>p?location.assign('/control.html?profile='+encodeURIComponent(p.id)):show(null)
   wrap.append(card)
+  const actions=document.createElement('div')
+  actions.className='actions'
+  if(p){
+   const edit=document.createElement('button')
+   edit.textContent='Modifier'
+   edit.setAttribute('aria-label','Modifier '+p.name)
+   edit.onclick=()=>show(p,'edit')
+   actions.append(edit)
+   wrap.append(actions)
+  }
   if(p&&p.id!=='main'){
    const remove=document.createElement('button')
    remove.className='remove'
    remove.textContent='Supprimer'
    remove.setAttribute('aria-label','Supprimer '+p.name)
-   remove.onclick=()=>show(p)
-   wrap.append(remove)
+   remove.onclick=()=>show(p,'delete')
+   actions.append(remove)
   }
   $('cards').append(wrap)
  }
@@ -95,7 +175,7 @@ $('back').onclick=()=>$('dialog').close()
 $('form').onsubmit=async e=>{
  e.preventDefault()
  $('save').disabled=true
- await refresh(selected?{action:'delete',...selected}:{action:'create',name:$('nickname').value})
+ await refresh(mode==='delete'?{action:'delete',...selected}:{action:mode,id:selected?.id,version:selected?.version,name:$('nickname').value,color:$('color').value,photo})
  $('save').disabled=false
 }
 refresh()
