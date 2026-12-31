@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.1.2','Rubrique Quizz renommée et commandes du classement regroupées au-dessus du pseudo.'],
  ['3.1.1','Accès à l’historique depuis le numéro de version.'],
  ['3.1.0','Version visible dès la connexion. Nom, couleur et photo du profil dans le panneau.']
 ]
