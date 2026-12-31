@@ -1,17 +1,36 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const updates=[
+ ['3.1.1','Accès à l’historique depuis le numéro de version.'],
+ ['3.1.0','Version visible dès la connexion. Nom, couleur et photo du profil dans le panneau.']
+]
+function historyDialog(){
+ const rows=updates.map(([version,note])=>'<li><strong>v'+escapeText(version)+'</strong><p>'+escapeText(note)+'</p></li>').join('')
+ return '<dialog id="sao-history" aria-labelledby="sao-heading"><div class="sao-head"><h2 id="sao-heading">Historique des mises à jour</h2><button type="button" aria-label="Fermer" onclick="this.closest(\'dialog\').close()">×</button></div><ol>'+rows+'</ol></dialog>'
+}
 function appBar(entry){
  const color=entry?.color||({main:'#c68c36',guild:'#368ba1',luna:'#916cc9'}[entry?.id]||'#378a83')
  const safeColor=/^#[0-9a-f]{6}$/i.test(color)?color:'#378a83'
  const name=entry?escapeText(entry.name):''
  const photo=entry?.photo?'<img alt="" src="/api/profiles?avatar='+encodeURIComponent(entry.photo)+'" onerror="this.remove()">':''
  const profile=entry?'<div class="sao-user" style="--accent:'+safeColor+'"><span>'+name+'</span><div class="sao-face">'+escapeText(Array.from(entry.name)[0].toUpperCase())+photo+'</div></div>':''
- return '<div class="sao-bar"><span class="sao-release">v'+release.version+'</span>'+profile+'</div>'
+ return '<div class="sao-bar"><button type="button" class="sao-release" title="Historique des mises à jour" aria-haspopup="dialog" aria-controls="sao-history" onclick="document.getElementById(\'sao-history\').showModal()">v'+release.version+'</button>'+profile+'</div>'+historyDialog()
 }
 const barCSS=`<style>
 html{scroll-padding-top:72px}body{padding-top:60px;box-sizing:border-box}
 .sao-bar{position:fixed;inset:0 0 auto;z-index:1000;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,3vw,42px);background:#091728f7;border-bottom:1px solid #ffffff20;box-sizing:border-box;font:600 16px system-ui;color:#eef5ff}
-.sao-release{font:600 14px ui-monospace,Consolas,monospace;color:#ffd17a;letter-spacing:1px}
+.sao-bar .sao-release{background:transparent;border:1px solid #ffd17a55;padding:7px 10px;width:auto;margin:0;border-radius:7px;cursor:pointer;white-space:nowrap;box-sizing:border-box;font:600 14px ui-monospace,Consolas,monospace;color:#ffd17a;letter-spacing:1px}
+.sao-release::after{content:"⌄";margin-left:7px}
+.sao-bar .sao-release:hover,.sao-bar .sao-release:focus-visible{background:#ffd17a1a;border-color:#ffd17a}
+#sao-history{box-sizing:border-box;width:min(460px,92vw);max-height:80dvh;padding:22px;border-radius:15px;background:#10233a;color:#ecf5ff;border:1px solid #496883;font:16px system-ui;box-shadow:0 24px 80px #0008;text-align:left}
+#sao-history::backdrop{background:#020a16cc}
+#sao-history .sao-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sao-history h2{margin:0;font:600 20px system-ui}
+#sao-history button{cursor:pointer;width:36px;height:36px;flex:none;margin:0;padding:0;border:1px solid #526882;border-radius:50%;background:#172f4a;color:white;font:22px system-ui}
+#sao-history ol{list-style:none;padding:0;margin:0}
+#sao-history li{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff24}
+#sao-history strong{font:600 15px monospace;color:#ffd17a}
+#sao-history p{margin:6px 0 0;color:#d4e4f7;font:15px/1.5 system-ui}
 .sao-user{display:flex;align-items:center;gap:14px;min-width:0;margin-left:20px;color:color-mix(in srgb,var(--accent) 54%,white)}
 .sao-user span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sao-face{position:relative;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;outline:2px solid var(--accent);outline-offset:2px;background:linear-gradient(145deg,var(--accent),#091424);color:white}

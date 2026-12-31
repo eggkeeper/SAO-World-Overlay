@@ -85,3 +85,7 @@ const badge=appBar({name:'Lune & Soleil',color:'#abcdef',photo:'portrait'})
 for(const expected of ['v'+release.version,'Lune &amp; Soleil','#abcdef','avatar=portrait'])assert(badge.includes(expected))
 assert(appBar({name:'Perfection',id:'main'}).includes('>P</div>'))
 assert(!appBar().includes('sao-face'))
+
+assert(badge.includes('aria-controls="sao-history"'))
+assert(badge.includes('<strong>v'+release.version+'</strong>'))
+assert(appBar().includes('Historique des mises à jour'))
