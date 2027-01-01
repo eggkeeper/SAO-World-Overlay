@@ -20,7 +20,7 @@ La scène « King's Duels » affiche le bracket lu sur Challonge. Dans le pannea
 
 - Avant le premier déploiement : `npx wrangler secret put CHALLONGE_KEY` (clé à créer sur https://challonge.com/settings/developer). Ne jamais la mettre dans le dépôt.
 - Challonge ne prévient pas des changements et limite l'offre gratuite à 500 requêtes par mois. Le Worker relit donc le bracket toutes les 60 secondes (réglable), en une requête, et seulement quand la scène est à l'écran. Le suivi s'arrête seul à la fin du tournoi.
-- Les sons s'importent dans le panneau et restent dans le stockage Cloudflare, pas dans ce dépôt public.
+- Les sons et l'image derrière le champion s'importent dans le panneau et restent dans le stockage Cloudflare, pas dans ce dépôt public.
 - Lecture et suivi : `kingsduels.js` et `worker.js`. Pages et enchaînements : `public/kingsduels.js`. Dessin : `public/kingsduels-dessin.js` et `public/css/kingsduels.css`.
 - Tests : `node kingsduels.test.mjs`, et `node kingsduels-serveur.test.cjs` avec miniflare (`MF_PATH` comme pour media.test.cjs).
 

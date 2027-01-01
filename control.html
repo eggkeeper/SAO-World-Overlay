@@ -227,24 +227,24 @@ function drawVideo(){
  if(Math.abs(v.currentTime-t)>.35||!playing)v.currentTime=Math.min(v.duration,t)
  if(playing&&v.closest('details').parentElement.open)v.play().catch(()=>{});else v.pause()
 }
-const duelSlots={ouverture:'Arrivée du bracket',page:'Changement de page',resultat:'Résultat d’un match',champion:'Champion'}
+const duelSlots={ouverture:'Arrivée du bracket',page:'Changement de page',resultat:'Résultat d’un match',champion:'Champion',aincrad:'Image derrière le champion'}
 function initDuels(){
  const box=document.createElement('div')
  box.innerHTML=`<div class="spaceCard"><strong id="kdState" role="status"></strong><p id="kdInfo"></p><button type="button" id="kdToggle"></button><button type="button" id="kdNow">Relire maintenant</button>
  <label>Page affichée<select id="kdPageSelect" style="display:block;margin-top:6px;padding:9px;font:inherit"></select></label></div>
- <details class="quiz-block"><summary>Fichiers des sons</summary><p>MP3, OGG, WAV ou M4A, 1,9 Mo maximum. Sans fichier, ce moment reste muet.</p></details>`
+ <details class="quiz-block"><summary>Sons et image du champion</summary><p>Sons en MP3, OGG, WAV ou M4A, image en JPG, PNG ou WebP (1920 × 1080). 1,9 Mo maximum par fichier. Sans fichier, le moment reste muet, ou sans image.</p></details>`
  $('#group-kingsduels').append(box)
  $('#kdToggle').onclick=()=>send({kdLive:!state.kdLive})
  $('#kdNow').onclick=()=>send({kdRefresh:Date.now()})
  $('#kdPageSelect').onchange=e=>send({kdPage:e.target.value})
  for(const [slot,name] of Object.entries(duelSlots)){
   const row=document.createElement('div')
-  row.innerHTML=`<label>${name}<input type="file" accept=".mp3,.ogg,.wav,.m4a"></label><button type="button">Écouter</button><button type="button" class="deleteMedia">Supprimer</button>`
+  row.innerHTML=`<label>${name}<input type="file" accept="${slot==='aincrad'?'.jpg,.jpeg,.png,.webp':'.mp3,.ogg,.wav,.m4a'}"></label><button type="button">${slot==='aincrad'?'Voir':'Écouter'}</button><button type="button" class="deleteMedia">Supprimer</button>`
   row.id='kdSound-'+slot
   const [listen,remove]=row.querySelectorAll('button'),file=row.querySelector('input')
   file.onchange=()=>{if(file.files[0])duelSound(slot,file.files[0]).finally(()=>file.value='')}
-  listen.onclick=()=>{const a=new Audio(saoUrl('/api/sound?slot='+slot+'&v='+JSON.parse(state.kdSounds)[slot]));a.volume=state.kdVolume/100;a.play().catch(reportVideo)}
-  remove.onclick=()=>{if(confirm('Supprimer le son « '+name+' » ?'))duelSound(slot,null)}
+  listen.onclick=()=>{const url=saoUrl('/api/sound?slot='+slot+'&v='+JSON.parse(state.kdSounds)[slot]);if(slot==='aincrad'){open(url,'_blank','noopener');return}const a=new Audio(url);a.volume=state.kdVolume/100;a.play().catch(reportVideo)}
+  remove.onclick=()=>{if(confirm('Supprimer le fichier « '+name+' » ?'))duelSound(slot,null)}
   box.querySelector('details').append(row)
  }
  drawDuels()
@@ -254,12 +254,12 @@ function initDuels(){
  },5000)
 }
 async function duelSound(slot,file){
- const types={mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',m4a:'audio/mp4'}
+ const types={mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',m4a:'audio/mp4',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}
  try{
   const r=await fetch(saoUrl('/api/sound?slot='+slot+(file?'':'&remove=1')),{method:'POST',headers:{'X-SAO':'1','Content-Type':file?types[file.name.split('.').pop().toLowerCase()]||file.type:'text/plain'},body:file})
   if(!r.ok)throw Error(r.status===403?'Reconnecte-toi au panneau.':(await r.text()).slice(0,150))
   state=await r.json();drawDuels()
-  $('#status').textContent='Son « '+duelSlots[slot]+' » '+(file?'importé.':'supprimé.')
+  $('#status').textContent='« '+duelSlots[slot]+' » : fichier '+(file?'importé.':'supprimé.')
  }catch(e){reportVideo(e)}
 }
 function drawDuels(){

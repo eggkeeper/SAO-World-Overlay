@@ -115,7 +115,8 @@ function renderDuels(){
  if(active)loadDuelSounds()
  if(duelRaw!==state.kdBracket){duelRaw=state.kdBracket;duelBracket=duelRaw?JSON.parse(duelRaw):null}
  duels??=KD.scene($('#scene-kingsduels'),KDDessin,playDuelSound)
- duels.maj(duelBracket,{actif:active,anime:state.motion,page:state.kdPage||'auto',titre:state.kdTitle})
+ const art=JSON.parse(state.kdSounds||'{}').aincrad,image=art&&saoUrl('/api/sound?slot=aincrad&v='+art)
+ duels.maj(duelBracket,{image,actif:active,anime:state.motion,page:state.kdPage||'auto',titre:state.kdTitle})
 }
 connect();snapshot();setInterval(tick,250);setInterval(rotateSchedule,250);setInterval(reminderTick,250);
 

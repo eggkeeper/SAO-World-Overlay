@@ -248,23 +248,24 @@ async function refreshBracket(ctx,env){
  await planBracket(ctx,s)
 }
 
-const soundSlots=['ouverture','page','resultat','champion']
+const soundSlots=['ouverture','page','resultat','champion','aincrad'] // aincrad : l'image derrière le champion
 async function soundRequest(ctx,r,env){
  const url=new URL(r.url),slot=url.searchParams.get('slot'),key='kdSound:'+slot
  if(!soundSlots.includes(slot))return new Response('Son inconnu',{status:400})
  if(r.method==='GET'){
   const sound=await ctx.storage.get(key)
   if(!sound||sound.version!==url.searchParams.get('v'))return new Response('Son introuvable',{status:404})
-  return new Response(sound.bytes,{headers:{'Content-Type':sound.type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
+  return new Response(sound.bytes,{headers:{'Content-Type':sound.type,'Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}})
  }
  if(r.method!=='POST'||!env.CONTROL_KEY||r.headers.get('Authorization')!=='Bearer '+env.CONTROL_KEY)return new Response('Accès refusé',{status:403})
  const remove=url.searchParams.has('remove')
  let sound
  if(!remove){
   const type=r.headers.get('Content-Type'),bytes=await r.arrayBuffer()
-  if(!['audio/mpeg','audio/ogg','audio/wav','audio/x-wav','audio/mp4','audio/x-m4a'].includes(type))return new Response('Format non accepté (MP3, OGG, WAV ou M4A)',{status:415})
+  const image=slot==='aincrad'
+  if(!(image?['image/jpeg','image/png','image/webp']:['audio/mpeg','audio/ogg','audio/wav','audio/x-wav','audio/mp4','audio/x-m4a']).includes(type))return new Response('Format non accepté ('+(image?'JPG, PNG ou WebP':'MP3, OGG, WAV ou M4A')+')',{status:415})
   // Une valeur du stockage Cloudflare ne dépasse pas 2 Mo.
-  if(!bytes.byteLength||bytes.byteLength>1900000)return new Response('Son trop lourd (1,9 Mo maximum)',{status:413})
+  if(!bytes.byteLength||bytes.byteLength>1900000)return new Response('Fichier trop lourd (1,9 Mo maximum)',{status:413})
   sound={version:crypto.randomUUID(),type,bytes}
  }
  const s=await ctx.storage.transaction(async tx=>{

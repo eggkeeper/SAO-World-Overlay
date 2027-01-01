@@ -81,10 +81,10 @@ const contient=(p,id)=>p.colonnes.some(c=>c.matchs.some(m=>m.id===id))
    dessin.resultat(host, match, ctx) joue le résultat d'un match déjà à l'écran
    dessin.champion(host, joueur, ctx)
    dessin.vide(host, message, ctx)
-   ctx = {bracket, titre, anime, index, total} */
+   ctx = {bracket, titre, image (celle du champion, si importée), anime, index, total} */
 function scene(host,dessin,son){
  let vu=null,cible=null,options={},actif=false,tour=0,occupe=false,minuteur=0,courante=null,index=0
- const ctx=(anime,plus)=>({bracket:vu,titre:options.titre,anime:anime&&options.anime,...plus})
+ const ctx=(anime,plus)=>({bracket:vu,titre:options.titre,image:options.image,anime:anime&&options.anime,...plus})
  function montrer(p,toutes,anime){
   if(anime&&courante&&courante!==p.id)son('page')
   courante=p.id

@@ -1,4 +1,4 @@
-// Piste B, « L'ascension » : le château flottant au crépuscule. Chaque tour est un étage, la finale se joue au sommet.
+// King's Duels II : le menu blanc et orange d'Aincrad, deux barres de vie par duel ; le sacre devant le vrai château.
 (()=>{
 // Socle commun aux trois pistes : DOM sans HTML externe, traits, éclats, état d'après un résultat.
 const INCONNU='À déterminer'
@@ -95,238 +95,139 @@ function reperes(parent,ctx){ // quelle page parmi les pages
  for(let i=0;i<ctx.total;i++)el(r,'kd-repere'+(i===ctx.index?' kd-ici':''))
 }
 let vue=null
-const TAU=Math.PI*2
-function nuage(g,r,x,y,l,h,teinte,force,n=70){
- for(let i=0;i<n;i++){
-  const t=(r()+r()+r())/3*2-1,px=x+t*l/2,ry=h*(.25+r()*.5)*(1-Math.abs(t)*.6),rx=ry*(2+r()*2.4),py=y-r()*h*(1-t*t)*.7
-  g.save();g.translate(px,py);g.scale(rx,ry)
-  const d=g.createRadialGradient(0,0,0,0,0,1);d.addColorStop(0,`rgba(${teinte},${force})`);d.addColorStop(.55,`rgba(${teinte},${force*.45})`);d.addColorStop(1,`rgba(${teinte},0)`)
-  g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore()
- }
-}
-function ciel(g,sx,sy){
- const d=g.createLinearGradient(0,0,0,1080)
- for(const [o,c] of [[0,'#171b46'],[.22,'#3a3172'],[.45,'#7d4a86'],[.64,'#cf6f72'],[.8,'#f3a466'],[1,'#ffdca0']])d.addColorStop(o,c)
- g.fillStyle=d;g.fillRect(0,0,1920,1080)
- const s=g.createRadialGradient(sx,sy,0,sx,sy,820)
- for(const [o,c] of [[0,'rgba(255,246,214,1)'],[.06,'rgba(255,232,170,.95)'],[.1,'rgba(255,205,130,.62)'],[.35,'rgba(255,160,100,.3)'],[1,'rgba(255,140,90,0)']])s.addColorStop(o,c)
- g.fillStyle=s;g.fillRect(0,0,1920,1080)
- const r=alea(41),etoiles=()=>{for(let i=0;i<110;i++){g.fillStyle=`rgba(255,255,255,${.25+r()*.6})`;const t=r()<.12?2.6:1.4;g.fillRect(r()*1920,r()*r()*330,t,t)}}
- for(const [x,y,l,h,c,f] of [[200,520,900,60,'255,190,150',.16],[1700,430,900,70,'180,110,170',.2],[1780,640,1000,80,'255,170,130',.18],[120,720,900,80,'255,214,160',.2],[1500,250,620,34,'150,110,190',.2],[420,330,560,30,'230,140,160',.16]])nuage(g,r,x,y,l,h,c,f)
- g.save();g.filter='blur(7px)';g.drawImage(g.canvas,0,0);g.restore();etoiles()
-}
-/* Un étage : un cylindre de pierre et d'acier vu de face, arcades et fenêtres. e = {cx, y, bas, l, allume} */
-function etage(g,e,r,echelle=1){
- const {cx,y,bas,l}=e,ry=l*.032,lb=l*1.012,h=bas-y
- const forme=()=>{g.beginPath();g.moveTo(cx-l,y);g.lineTo(cx-lb,bas);g.ellipse(cx,bas,lb,ry,0,Math.PI,0,true);g.lineTo(cx+l,y);g.ellipse(cx,y,l,ry,0,0,Math.PI);g.closePath()}
- g.save();forme();g.clip()
- let d=g.createLinearGradient(cx-l,0,cx+l,0)
- for(const [o,c] of [[0,'#ffc08a'],[.012,'#d98d84'],[.06,'#7d5f8c'],[.2,'#4b4a7c'],[.5,'#333765'],[.8,'#232850'],[.97,'#1c2146'],[1,'#575a92']])d.addColorStop(o,c)
- g.fillStyle=d;g.fillRect(cx-lb-2,y-2,lb*2+4,h+ry*2)
- d=g.createLinearGradient(0,y,0,bas+ry);d.addColorStop(0,'rgba(10,10,40,.42)');d.addColorStop(.25,'rgba(10,10,40,0)');d.addColorStop(1,'rgba(12,12,44,.42)')
- g.fillStyle=d;g.fillRect(cx-lb-2,y-2,lb*2+4,h+ry*2)
- // arcades : serrées vers les bords, comme sur un cylindre
- const pas=30*echelle,nb=Math.round(l*3/pas/2),rangee=52*echelle
- for(let v=y+20*echelle;v<bas-10*echelle;v+=rangee){
-  for(let i=-nb;i<=nb;i++){
-   const a=i/nb*1.5,x=cx+l*Math.sin(a),w=pas*Math.cos(a)*.56,c=v+ry*Math.cos(a),hh=rangee*.6
-   if(w<1.2)continue
-   g.fillStyle='rgba(13,15,48,.5)';g.beginPath();g.moveTo(x-w/2,c+hh);g.lineTo(x-w/2,c+w/2);g.ellipse(x,c+w/2,w/2,w/2,0,Math.PI,TAU);g.lineTo(x+w/2,c+hh);g.fill()
-   g.fillStyle='rgba(255,214,190,.13)';g.fillRect(x+w/2,c+w/2,Math.max(1,w*.14),hh-w/2)
-   if(r()<(e.allume?.42:.07)){const b=g.createLinearGradient(0,c,0,c+hh);b.addColorStop(0,'rgba(255,190,96,.25)');b.addColorStop(1,'rgba(255,226,150,.95)');g.fillStyle=b;g.fillRect(x-w*.24,c+hh*.34,w*.48,hh*.58)}
-  }
-  g.lineWidth=3*echelle;g.strokeStyle='rgba(206,190,226,.2)';g.beginPath();g.ellipse(cx,v+rangee*.78,l,ry,0,0,Math.PI);g.stroke()
-  g.lineWidth=2*echelle;g.strokeStyle='rgba(8,8,34,.45)';g.beginPath();g.ellipse(cx,v+rangee*.78+3*echelle,l,ry,0,0,Math.PI);g.stroke()
- }
- g.lineWidth=20*echelle;g.strokeStyle='rgba(8,8,36,.4)';g.beginPath();g.ellipse(cx,y+10*echelle,l,ry,0,0,Math.PI);g.stroke()
- g.restore()
- // plateau
- d=g.createLinearGradient(cx-l,0,cx+l,0);d.addColorStop(0,'#e2a17e');d.addColorStop(.25,'#6d7a72');d.addColorStop(.7,'#3d4b62');d.addColorStop(1,'#333d63')
- g.fillStyle=d;g.beginPath();g.ellipse(cx,y,l,ry,0,0,TAU);g.fill()
- d=g.createLinearGradient(cx-l,0,cx+l,0);d.addColorStop(0,'#fff0cf');d.addColorStop(.1,'#e3b3a4');d.addColorStop(.4,'#9a93bf');d.addColorStop(1,'#6468a0')
- g.lineWidth=7*echelle;g.strokeStyle=d;g.beginPath();g.ellipse(cx,y+3*echelle,l,ry,0,0,Math.PI);g.stroke()
- g.lineWidth=1.6*echelle;g.strokeStyle='rgba(255,244,222,.75)';g.beginPath();g.ellipse(cx,y,l,ry,0,.12,Math.PI-.02);g.stroke()
-}
-function tour(g,x,y,l,h,toit,echelle=1,rouge){ // y : le pied
- let d=g.createLinearGradient(x-l/2,0,x+l/2,0);d.addColorStop(0,'#f0aa84');d.addColorStop(.18,'#7d6797');d.addColorStop(1,'#272b55')
- g.fillStyle=d;g.fillRect(x-l/2,y-h,l,h);g.fillRect(x-l*.62,y-h,l*1.24,Math.max(2,4*echelle))
- d=g.createLinearGradient(x-l/2,0,x+l/2,0)
- if(rouge){d.addColorStop(0,'#ff9f78');d.addColorStop(.3,'#a8324a');d.addColorStop(1,'#4a1638')}else{d.addColorStop(0,'#ffc497');d.addColorStop(.3,'#5b5f9a');d.addColorStop(1,'#23274f')}
- g.fillStyle=d;g.beginPath();g.moveTo(x-l*.68,y-h);g.quadraticCurveTo(x-l*.16,y-h-toit*.35,x,y-h-toit);g.quadraticCurveTo(x+l*.16,y-h-toit*.35,x+l*.68,y-h);g.fill()
- g.fillStyle='rgba(255,222,140,.95)';for(let v=y-h+9*echelle;v<y-10*echelle;v+=17*echelle)g.fillRect(x-1.5*echelle,v,3*echelle,6*echelle)
-}
-function bourg(g,r,e,l2,echelle){ // petites maisons et arbres, là où l'étage dépasse du suivant
- for(const s of [-1,1])for(let x=l2+14*echelle;x<e.l-16*echelle;x+=(10+r()*15)*echelle){
-  const px=e.cx+s*x,y=e.y+2,t=r()
-  if(t<.16)tour(g,px,y,9*echelle,(20+r()*16)*echelle,18*echelle,echelle*.7)
-  else if(t<.6){const w=(13+r()*9)*echelle,h=(8+r()*8)*echelle;g.fillStyle=s<0?'#8d6a8c':'#2c315c';g.fillRect(px-w/2,y-h,w,h);g.fillStyle=s<0?'#e79a7c':'#4a4e86';g.beginPath();g.moveTo(px-w*.62,y-h);g.lineTo(px,y-h-w*.5);g.lineTo(px+w*.62,y-h);g.fill();g.fillStyle='#ffe09a';g.fillRect(px-1.5*echelle,y-h*.62,3*echelle,4*echelle)}
-  else{g.fillStyle=s<0?'#6c6a6c':'#25355a';g.beginPath();g.ellipse(px,y-9*echelle,7*echelle,10*echelle,0,0,TAU);g.fill();g.fillStyle='rgba(255,205,150,.3)';g.beginPath();g.ellipse(px-2*echelle,y-12*echelle,4*echelle,6*echelle,0,0,TAU);g.fill()}
- }
-}
-function palais(g,cx,y,l,h){
- const k=h/150
- for(const [dx,w,hh,t,rg] of [[-.78,16,42,34],[.78,16,42,34],[-.52,22,62,44],[.52,22,62,44],[-.27,26,74,52,1],[.27,26,74,52,1],[0,44,86,76,1]])tour(g,cx+dx*l,y+2,w*k,hh*k,t*k*.95,k,rg)
-}
-function roche(g,r,cx,y,l,h){ // la base suspendue
- const ry=l*.032
- g.save();g.fillStyle='#2b2850';g.beginPath();g.ellipse(cx,y-2,l*.985,ry+h*.34,0,0,Math.PI);g.fill()
- for(let passe=0;passe<3;passe++)for(let i=0;i<34;i++){
-  const t=(i+r())/34*2-1,x=cx+t*l*.985,w=l*(.05+r()*.07)*(1.05-t*t),hh=h*(1-Math.pow(Math.abs(t),1.5))*(.5+r()*.5)*(1-passe*.24)+14,y0=y+ry*Math.sqrt(1-Math.min(1,t*t))-4,b=x+(cx-x)*.16+(r()-.5)*w
-  const o=passe*.5
-  g.fillStyle=['#2b2850','#39335f','#4b3f6c'][passe];g.beginPath();g.moveTo(x-w,y0);g.lineTo(b,y0+hh);g.lineTo(x+w,y0);g.fill()
-  g.fillStyle=`rgba(255,${160+o*20},120,${.12+Math.max(0,-t)*.3})`;g.beginPath();g.moveTo(x-w,y0);g.lineTo(b,y0+hh);g.lineTo(x-w*.35,y0);g.fill()
- }
- g.restore()
-}
-function ilot(g,r,cx,y,l){
- roche(g,r,cx,y,l,92)
- etage(g,{cx,y:y-12,bas:y+4,l},r,.6)
- tour(g,cx-l+22,y-10,13,30,26,.8);for(const x of [-.55,.6,.78]){g.fillStyle='#33406a';g.beginPath();g.ellipse(cx+l*x,y-22,9,13,0,0,TAU);g.fill()}
-}
-const toiles=new Map() // le décor est peint une fois, puis reposé tel quel
-function toile(cle,peindre,flou){
- if(!toiles.has(cle)){
-  if(toiles.size>11)toiles.delete(toiles.keys().next().value)
-  const c=document.createElement('canvas');c.width=1920;c.height=1080;c.className='kd-b-toile';const g=c.getContext('2d')
-  if(flou){const t=c.cloneNode();peindre(t.getContext('2d'));g.filter='blur(7px)';g.drawImage(t,0,0)}else peindre(g)
-  toiles.set(cle,c)
- }
- return toiles.get(cle)
-}
-const brume=()=>toile('brume',g=>{const r=alea(9);nuage(g,r,500,1085,1500,92,'255,222,196',.2,110);nuage(g,r,1500,1090,1400,86,'236,176,186',.2,100)},true)
-const voiles=()=>toile('voiles',g=>{const r=alea(77);nuage(g,r,300,610,760,46,'255,214,190',.16);nuage(g,r,1650,770,800,56,'240,180,190',.16);nuage(g,r,1500,330,520,26,'210,170,220',.14)},true)
-
+const HAUT=226,BAS=1050
 function geometrie(p){
- const n=p.colonnes.length,pas=Math.min(1752/p.rangs,470),l=Math.round(Math.min(pas-13,370)),rang=Math.round(Math.min(38+(l-206)*.12,56))
- const marche=[0,0,318,256,212][n]||212,sol=n===1?700:n===2?806:n===3?860:882
- return {n,pas,l,rang,h:rang*2+3,x:y=>Math.round(960+(y-(p.rangs-1)/2)*pas),y:i=>sol-i*marche,marche,deck:i=>sol-i*marche-Math.round(marche*.47)}
-}
-function etages(p,g){
- const t=p.colonnes.map((c,i)=>{const gros=c.matchs.filter(m=>!m.petite);return {cx:960,y:g.deck(i),l:Math.max(300,...gros.map(m=>Math.abs(g.x(m.y)-960)+g.l/2+34)),allume:finie(c)}})
- for(let i=t.length-2;i>=0;i--)t[i].l=Math.max(t[i].l,t[i+1].l+(p.rangs>4?0:30))
- t.forEach((e,i)=>e.bas=i?t[i-1].y:g.y(0)+g.h/2+48)
- return t
-}
-function decor(p,g){
- const t=etages(p,g),petites=p.colonnes.flatMap((c,i)=>c.matchs.filter(m=>m.petite).map(m=>[g.x(m.y),g.y(i)+g.h/2+34]))
- return toile(JSON.stringify([t,petites]),c=>{
-  const r=alea(1234);ciel(c,250,560)
-  roche(c,r,960,t[0].bas,t[0].l,150)
-  const tout=[...t];let haut=t.at(-1)
-  while(haut.y>330){const e={cx:960,y:haut.y-84,bas:haut.y,l:haut.l*.68,allume:false};tout.push(e);haut=e}
-  tout.forEach((e,i)=>{etage(c,e,r);bourg(c,r,e,tout[i+1]?.l??haut.l*.95,1)})
-  palais(c,960,haut.y,Math.min(haut.l*.8,270),Math.min(Math.max(haut.y-12,90),190))
-  for(const [x,y] of petites)ilot(c,r,x,y,g.l/2+22)
- })
+ const n=p.colonnes.length,pas=Math.min((BAS-HAUT)/p.rangs,p.rangs>2?206:270),l=p.rangs>2?[540,540,520,372][Math.min(n,4)-1]:[760,680,520,372][Math.min(n,4)-1],rang=Math.round(Math.min(pas*.395,p.rangs>2?62:88,l/6))
+ const ecart=n>1?Math.min((1740-l)/(n-1),l+170):0,x0=(1920-l-ecart*(n-1))/2+12,y0=HAUT+(BAS-HAUT-pas*p.rangs)/2
+ return {l,rang,h:rang*2+4,x:i=>Math.round(x0+i*ecart),y:y=>Math.round(y0+(y+.5)*pas),ecart,pas}
 }
 function carte(parent,m,b,g,i){
- const c=el(parent,'kd-b-plaque kd-b-'+m.etat,null,{left:g.x(m.y)-g.l/2,top:g.y(i)-g.h/2,width:g.l,height:g.h,fontSize:Math.round(g.rang*.66),'--r':g.rang+'px'}),rangs={}
- const mur=el(c,'kd-b-mur')
+ const c=el(parent,'kd-a-duel kd-a-'+m.etat,null,{left:g.x(i),top:g.y(m.y)-g.h/2,width:g.l,height:g.h,fontSize:g.rang*.68,'--r':g.rang+'px'})
+ const rangs={}
  for(const k of ['a','b']){
   const id=m[k],sort=!id?'vide':!m.g?'':m.g===k?'gagne':'perd'
-  const r=rangs[k]=el(mur,'kd-b-rang'+(sort?' kd-b-'+sort:''))
-  el(r,'kd-nom',nomDe(b,id),{fontSize:corps(nomDe(b,id),g.l-(m.g?(m.g===k?74:54):20),Math.round(g.rang*.66))})
-  if(m.g)el(r,'kd-b-score',m['s'+k]??'–')
+  const r=rangs[k]=el(c,'kd-a-rang'+(sort?' kd-a-'+sort:''))
+  el(r,'kd-a-graine',id?b.joueurs[id]?.seed??'':'?')
+  const t=el(r,'kd-a-texte');el(t,'kd-nom',nomDe(b,id),{fontSize:corps(nomDe(b,id),g.l-g.rang*2.7,Math.round(g.rang*.68))})
+  if(id)el(el(t,'kd-a-vie'),'kd-a-pv')
+  if(m.g)el(r,'kd-a-score',m['s'+k]??'–')
  }
- if(m.etat==='encours'||m.etat==='pret'){const s=el(c,'kd-b-etat');icone(s,'',m.etat==='encours'?'epees':'anneau');el(s,'',m.etat==='encours'?'EN DUEL':'PRÊT')}
- if(m.etat==='encours'){const k=el(c,'kd-b-cristal');svg(k,'','0 0 24 40','<path d="M12 0L24 14 12 40z" fill="#c76a06"/><path d="M12 0L0 14 12 40z" fill="#ffb02e"/><path d="M12 0L24 14H12z" fill="#ffd27a"/><path d="M12 0L0 14H12z" fill="#fff3cf"/>')}
- if(m.petite)el(c,'kd-b-petite','Petite finale')
+ if(m.etat==='encours'||m.etat==='pret'){
+  const s=el(c,'kd-a-etat');icone(s,m.etat==='encours'?'kd-pouls':'',m.etat==='encours'?'epees':'anneau');el(s,'',m.etat==='encours'?'DUEL':'PRÊT')
+ }
+ if(m.petite)el(c,'kd-a-petite','Petite finale')
  return {e:c,rangs,m,i}
-}
-function entete(r,ctx,titre){
- const t=el(r,'kd-b-tete');el(t,'kd-b-tournoi',ctx.titre);el(t,'kd-b-page',titre);reperes(t,ctx)
- return t
 }
 function dessiner(host,p,ctx){
  vue={p,index:ctx.index,total:ctx.total}
- const b=ctx.bracket,g=geometrie(p),r=racine(host,'kd-b'),cartes=new Map(),liens=new Map()
- r.append(decor(p,g))
- const v=el(r,'kd-b-voiles');v.append(voiles())
- const couche=el(r,'kd-b-couche'),tete=entete(r,ctx,p.titre)
- const t=etages(p,g)
+ const b=ctx.bracket,g=geometrie(p),r=racine(host,'kd-a'),cartes=new Map(),liens=new Map()
+ const tete=el(r,'kd-a-tete'),noms=el(tete,'kd-a-noms')
+ icone(el(tete,'kd-a-orbe kd-a-active'),'','couronne');tete.prepend(tete.lastChild)
+ el(noms,'kd-a-tournoi',ctx.titre);el(noms,'kd-a-page',p.titre)
+ const droite=el(r,'kd-a-droite'),duels=p.colonnes.flatMap(c=>c.matchs).filter(m=>m.etat==='encours').length
+ if(duels){const d=el(droite,'kd-a-compte');icone(d,'','epees');el(d,'',duels>1?duels+' duels en cours':'Un duel en cours')}
+ reperes(droite,ctx)
+ const fond=el(r,'kd-a-couche'),couche=el(r,'kd-a-couche')
  p.colonnes.forEach((c,i)=>{
-  const n=el(r,'kd-b-etage'+(joue(c)?' kd-b-ici':finie(c)?' kd-b-conquis':''),null,{top:g.deck(i)+t[i].l*.032-17})
-  if(finie(c))icone(n,'','coche');else if(joue(c))icone(n,'','epees')
-  el(n,'',c.titre)
+  const x=g.x(i),colonne=el(fond,'kd-a-colonne',null,{left:x-38,top:HAUT-22,width:g.l+62,height:BAS-HAUT+34})
+  const t=el(r,'kd-a-tour'+(joue(c)?' kd-a-ici':finie(c)?' kd-a-passe':''),null,{left:x-32,top:146,width:i<p.colonnes.length-1?g.ecart:g.l+50})
+  icone(el(t,'kd-a-orbe'),'',finie(c)?'coche':i===p.colonnes.length-1&&c.matchs.length<3?'couronne':'epees');el(t,'kd-a-titre',c.titre)
+  if(i<p.colonnes.length-1)el(t,'kd-a-fil')
   c.matchs.forEach(m=>cartes.set(m.id,carte(r,m,b,g,i)))
   if(ctx.anime){
-   jouer(n,[{opacity:0,transform:'translateX(-50%) scaleX(.2)'},{opacity:1,transform:'translateX(-50%)'}],360,120+i*190)
-   c.matchs.forEach(m=>jouer(cartes.get(m.id).e,[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'none'}],460,100+i*190+Math.abs(g.x(m.y)-960)*.12))
+   jouer(t,[{opacity:0,transform:'translateX(-30px)'},{opacity:1,transform:'none'}],420,i*130)
+   jouer(colonne,[{opacity:0,transform:'scaleY(.02)'},{opacity:1,transform:'none'}],520,80+i*130)
+   c.matchs.forEach((m,j)=>jouer(cartes.get(m.id).e,[{opacity:0,transform:'translateX(-36px)'},{opacity:1,transform:'none'}],420,180+i*130+j*28))
   }
  })
- const f=el(r,'kd-b-brume');f.append(brume())
  for(const l of p.liens){
   const de=cartes.get(l.de),vers=cartes.get(l.vers);if(!de||!vers)continue
-  const x=g.x(de.m.y),X=g.x(vers.m.y),y=g.y(de.i)-g.h/2,Y=g.y(vers.i)+g.h/2,milieu=g.deck(de.i)-8,droit=Math.abs(x-X)<2
-  const but=droit?X:X+(x<X?-1:1)*18,points=droit?[[x,y],[X,Y]]:[[x,y],[x,milieu],[but,milieu],[but,Y]]
-  trait(couche,points,'kd-b-trait',6)
-  liens.set(l.de,{points,plein:de.m.g?trait(couche,points,'kd-b-trait kd-b-plein',6):null})
+  const x=g.x(de.i)+g.l,X=g.x(vers.i),y=g.y(de.m.y)+(de.m.g==='a'?-1:de.m.g?1:0)*(g.rang/2+2),Y=g.y(vers.m.y)+(l.place==='a'?-1:1)*(g.rang/2+2),milieu=(x+X-g.rang*.5)/2+(de.m.g?12:4)
+  const points=[[x+(de.m.g?24:0),y],[milieu,y],[milieu,Y],[X-g.rang*.45,Y]]
+  trait(couche,points,'kd-a-trait',4)
+  liens.set(l.de,{de:l.de,vers:l.vers,place:l.place,points,plein:de.m.g?trait(couche,points,'kd-a-trait kd-a-plein',6):null})
  }
- couche.append(...couche.querySelectorAll('.kd-b-plein'))
- if(ctx.anime){arrive(couche,650,450);jouer(tete,[{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'none'}],500)}
- return {r,g,cartes,liens}
+ couche.append(...couche.querySelectorAll('.kd-a-plein'))
+ if(ctx.anime)arrive(couche,700,400)
+ return {r,g,cartes,liens,couche}
 }
 function resultat(host,m,ctx){
  if(!vue)return
- const avant=vue.p,{r,g,cartes,liens}=dessiner(host,pageApres(avant,m),{...ctx,...vue,anime:false})
+ const avant=vue.p,d=dessiner(host,pageApres(avant,m),{...ctx,...vue,anime:false})
  if(immobile())return
- const b=ctx.bracket,ici=cartes.get(m.id),perd=m.g==='a'?'b':'a'
+ const {r,g,cartes,liens}=d,b=ctx.bracket,ici=cartes.get(m.id)
  const ancien=id=>{const c=cartes.get(id);return carte(r,avant.colonnes[c.i].matchs.find(x=>x.id===id),b,g,c.i)}
- const vieux=ancien(m.id),x=g.x(ici.m.y),y=g.y(ici.i),K=g.l<260?1.75:1.3
- const ancre=x<320?0:x>1600?1:.5
- passe(el(r,'kd-voile kd-b-voile'),[{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.8},{opacity:0}],1950,0,{easing:'linear'})
- for(const c of [ici,vieux]){
-  c.e.style.zIndex=12;c.e.style.transformOrigin=ancre*100+'% 50%'
-  jouer(c.e,[{transform:'none'},{transform:`scale(${K})`,offset:.14},{transform:`scale(${K})`,offset:.82},{transform:'none'}],2000,0,{easing:'ease-in-out'})
+ const vieux=ancien(m.id),perd=m.g==='a'?'b':'a',x=g.x(ici.i),y=g.y(ici.m.y)
+ // Le reste s'efface, le duel s'avance.
+ const voile=el(r,'kd-voile kd-a-voile');passe(voile,[{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.8},{opacity:0}],1950,0,{easing:'linear'})
+ const origine=`${x<300?'0%':x>1300?'100%':'50%'} ${y<400?'0%':y>850?'100%':'50%'}`
+ const grand=[{transform:'none'},{transform:'scale(1.42)',offset:.14},{transform:'scale(1.42)',offset:.82},{transform:'none'}]
+ for(const c of [ici,vieux]){c.e.style.zIndex=12;c.e.style.transformOrigin=origine;jouer(c.e,grand,2000,0,{easing:'ease-in-out'})}
+ // La barre du vaincu tombe : vert, jaune, rouge, vide.
+ const vie=vieux.rangs[perd].querySelector('.kd-a-vie')
+ if(vie){
+  const vert=vie.firstChild,chute=[{transform:'none'},{transform:'scaleX(.55)',offset:.3},{transform:'scaleX(.5)',offset:.45},{transform:'scaleX(.12)',offset:.8},{transform:'scaleX(0)'}]
+  const jaune=el(vie,'kd-a-pv kd-a-jaune'),rouge=el(vie,'kd-a-pv kd-a-rouge')
+  for(const e of [vert,jaune,rouge])jouer(e,chute,760,330,{fill:'both',easing:'ease-out'})
+  jouer(jaune,[{opacity:0},{opacity:1}],60,500);jouer(rouge,[{opacity:0},{opacity:1}],60,720)
  }
- // Deux estocades croisées, puis le vaincu vole en éclats.
- const gauche=x-g.l/2-(K-1)*g.l*ancre,cy=y+(perd==='a'?-1:1)*g.rang/2*K,cx=gauche+g.l*K/2
- for(const [a,d] of [[-24,330],[22,560]])passe(el(r,'kd-b-estoc',null,{left:cx-340,top:cy-9}),[{opacity:0,transform:`rotate(${a}deg) scaleX(.05)`},{opacity:1,transform:`rotate(${a}deg)`,offset:.35},{opacity:0,transform:`rotate(${a}deg) scaleY(.1)`}],380,d)
- jouer(vieux.rangs[perd],[{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'none'}],460,420,{easing:'linear'})
- part(vieux.e,980,90);arrive(ici.e,980,60)
- eclats(r,{x:gauche,y:cy-g.rang*K/2,l:g.l*K,h:g.rang*K},960,40,['#ffe9c4','#9fdcff','#ffbf6b'])
- const or=el(ici.rangs[m.g],'kd-b-eclair');passe(or,[{opacity:0},{opacity:1,offset:.2},{opacity:0}],700,980)
- for(const k of ['a','b'])jouer(ici.rangs[k].querySelector('.kd-b-score'),[{opacity:0,transform:'scale(2.6)'},{opacity:1,transform:'none'}],320,1060)
+ const coup=el(vieux.e,'kd-a-coup',null,{top:perd==='a'?0:g.rang+4,height:g.rang});passe(coup,[{opacity:0,transform:'translateX(-30%) skewX(-30deg)'},{opacity:1,offset:.3},{opacity:0,transform:'translateX(110%) skewX(-30deg)'}],320,300)
+ part(vieux.e,1100,90);arrive(ici.e,1100,60)
+ const ox=x<300?0:x>1300?-.42*g.l:-.21*g.l,oy=y<400?0:y>850?-.42*g.h:-.21*g.h
+ eclats(r,{x:x+ox,y:y-g.h/2+oy+(perd==='b'?(g.rang+4)*1.42:0),l:g.l*1.42,h:g.rang*1.42},1080)
+ jouer(ici.rangs[m.g],[{transform:'translateX(0)'},{transform:'translateX(34px)',offset:.4},{transform:'translateX(12px)'}],420,1100)
+ for(const k of ['a','b'])jouer(ici.rangs[k].querySelector('.kd-a-score'),[{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'none'}],320,1160)
+ // La lumière monte, le nom s'inscrit plus loin.
  const l=liens.get(m.id)
- if(l){couler(l.plein,1800,560);voyager(el(r,'kd-b-lueur'),l.points,1800,560)}
- for(const c of cartes.values()){
-  const k=c.m.deA?.id===m.id?'a':c.m.deB?.id===m.id?'b':'';if(!k)continue
-  const v=ancien(c.m.id);part(v.e,2330,160);arrive(c.e,2330,160)
-  passe(el(c.rangs[k],'kd-b-eclair'),[{opacity:0},{opacity:1,offset:.25},{opacity:0}],600,2310)
+ if(l){couler(l.plein,1850,520);voyager(el(r,'kd-a-lueur'),l.points,1850,520)}
+ const suites=[...cartes.values()].filter(c=>c.m.deA?.id===m.id||c.m.deB?.id===m.id)
+ for(const c of suites){
+  const v=ancien(c.m.id);part(v.e,2340,160);arrive(c.e,2340,160)
+  const k=c.m.deA?.id===m.id?'a':'b',eclair=el(c.rangs[k],'kd-a-eclair');passe(eclair,[{opacity:0},{opacity:1,offset:.25},{opacity:0}],600,2320)
  }
 }
-/* Le château en entier, pour le sacre et l'attente. */
-const chateau=(cx,allume)=>toile('entier'+cx+allume,g=>{
- const r=alea(77);ciel(g,cx-330,600)
- roche(g,r,cx,742,478,250)
- const t=[];for(let i=0,y=742;i<9;i++){const h=66-i*2.4;t.push({cx,y:y-h,bas:y,l:478-i*i*2.2-i*25,allume});y-=h}
- t.forEach((e,i)=>{etage(g,e,r,.62);bourg(g,r,e,t[i+1]?.l??90,.62)})
- palais(g,cx,t.at(-1).y,108,96)
- const q=alea(5);nuage(g,q,cx-380,700,700,50,'255,220,190',.2);nuage(g,q,cx+300,560,620,40,'236,170,190',.2);nuage(g,q,cx+120,930,1100,80,'255,214,180',.16,90)
-})
-function grand(host,cx,allume,ctx){
- vue=null
- const r=racine(host,'kd-b');r.append(chateau(cx,allume));const v=el(r,'kd-b-voiles');v.append(voiles());const f=el(r,'kd-b-brume');f.append(brume())
- if(ctx.anime)jouer(r.firstChild,[{transform:'scale(1.07)'},{transform:'none'}],1200)
- return r
+function cercles(r,x,y,t){
+ svg(r,'kd-a-cercles','-500 -500 1000 1000','<g fill="none" stroke="#fff"><circle r="470" stroke-opacity=".25" stroke-width="2"/><circle r="446" stroke-opacity=".4" stroke-width="10" stroke-dasharray="190 44 20 44"/><circle r="385" stroke-opacity=".18" stroke-width="44" stroke-dasharray="3 21"/><circle r="330" stroke-opacity=".35" stroke-width="2"/></g>',{left:x-t/2,top:y-t/2,width:t,height:t})
+}
+const deplie=[{opacity:0,transform:'scale(.4,.02)'},{opacity:1,transform:'scale(1,.02)',offset:.4},{opacity:1,transform:'none'}]
+let photo=null // gardée d'un dessin à l'autre : elle ne se recharge pas et ne clignote pas
+function charger(adresse){
+ if(!adresse)return null
+ if(photo?.adresse!==adresse){const image=new Image();image.className='kd-a-photo';image.alt='';image.decoding='sync';image.src=adresse;photo={adresse,image}}
+ photo.image.onerror=null
+ return photo.image
 }
 window.KDDessin={
- page:dessiner,resultat,
+ page(host,p,ctx){charger(ctx.image);dessiner(host,p,ctx)}, // l'image est prête avant le sacre
+ resultat,
+ // Le texte à gauche, le vrai Aincrad à droite (ctx.image, importée dans le panneau) ; sans image, l'emblème sur le décor bleu.
  champion(host,j,ctx){
-  const r=grand(host,1400,true,ctx);el(r,'kd-b-ombre')
-  const t=el(r,'kd-b-sacre')
-  el(t,'kd-b-tournoi',ctx.titre);el(t,'kd-b-sommet','Le sommet est conquis')
-  el(t,'kd-nom kd-b-champion',j.nom,{fontSize:corps(j.nom,880,168,50)})
-  const ligne=el(t,'kd-b-titre');icone(ligne,'','couronne');el(ligne,'','Champion du tournoi')
-  const liste=el(t,'kd-b-parcours')
-  parcours(ctx.bracket).reverse().forEach(({nom,score})=>{const l=el(liste,'kd-b-victoire');el(l,'kd-b-points',score.map(s=>s??'–').join(' – '));el(l,'kd-nom',nom)})
-  if(ctx.anime)[...t.children].forEach((e,i)=>jouer(e,[{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],480,200+i*120))
+  vue=null
+  const r=racine(host,'kd-a'),image=charger(ctx.image)
+  const embleme=()=>{const e=el(null,'kd-a-embleme');r.prepend(e);cercles(e,1400,540,860);icone(el(e,'kd-a-orbe kd-a-active kd-a-geante'),'','couronne');return e}
+  if(image){
+   const ciel=el(r,'kd-a-ciel');el(ciel,'kd-a-derive').append(image);el(ciel,'kd-a-brume')
+   image.onerror=()=>{ciel.remove();embleme()}
+   if(image.complete&&!image.naturalWidth)image.onerror()
+   else if(ctx.anime)arrive(ciel,0,500)
+  }else{const e=embleme();if(ctx.anime)jouer(e,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],700,100)}
+  const t=el(r,'kd-a-sacre')
+  el(t,'kd-a-tournoi',ctx.titre);el(t,'kd-a-sommet','Le sommet est conquis')
+  el(t,'kd-nom kd-a-champion',j.nom,{fontSize:corps(j.nom,900,172,50)})
+  const ruban=el(t,'kd-a-ruban');icone(el(ruban,'kd-a-orbe kd-a-active'),'','couronne');el(ruban,'','Champion du tournoi')
+  const liste=el(t,'kd-a-parcours')
+  parcours(ctx.bracket).reverse().forEach(({nom,score})=>{const l=el(liste,'kd-a-victoire');icone(el(l,'kd-a-orbe'),'','epees');el(l,'kd-nom',nom);el(l,'kd-a-points',score.map(s=>s??'–').join(' – '))})
+  if(!ctx.anime)return
+  ;[...t.children].slice(0,4).forEach((e,i)=>jouer(e,[{opacity:0,transform:'translateX(-44px)'},{opacity:1,transform:'none'}],460,180+i*110))
+  ;[...liste.children].forEach((e,i)=>jouer(e,[{opacity:0,transform:'translateX(-44px)'},{opacity:1,transform:'none'}],380,600+i*70))
  },
  vide(host,message,ctx){
-  const r=grand(host,1400,false,ctx);el(r,'kd-b-ombre')
-  const t=el(r,'kd-b-sacre kd-b-avant');el(t,'kd-b-tournoi',ctx.titre);el(t,'kd-b-message',message)
-  const a=el(t,'kd-b-patience');for(let i=0;i<3;i++)el(a,'kd-pouls',null,{animationDelay:`calc(var(--kd-t,0s) + ${i*.3}s)`})
-  if(ctx.anime)[...t.children].forEach((e,i)=>jouer(e,[{opacity:0,transform:'translateY(34px)'},{opacity:1,transform:'none'}],480,200+i*120))
+  vue=null
+  const r=racine(host,'kd-a');cercles(r,960,540,1000)
+  const f=el(r,'kd-a-fenetre kd-a-avis');el(f,'kd-a-entete',ctx.titre)
+  el(f,'kd-a-message',message)
+  const pied=el(f,'kd-a-pied');for(let i=0;i<3;i++)el(pied,'kd-a-point kd-pouls',null,{animationDelay:`calc(var(--kd-t,0s) + ${i*.3}s)`})
+  if(ctx.anime)jouer(f,deplie,650,100)
  },
 }
 })()
