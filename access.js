@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.4.0','Scène King’s Duels : bracket Challonge en direct, résultats animés, écran du champion, sons et image à importer dans le panneau.'],
  ['3.3.0','Stockage partagé visible dans Images & Vidéos. Suppression des fichiers et nettoyage des imports interrompus.'],
  ['3.2.1','Vidéos jusqu’à 2 Go, progression en pourcentage et nouvelles tentatives automatiques en cas de coupure.'],
  ['3.2.0','Images jusqu’à 50 Mo et vidéos jusqu’à 250 Mo avec lecture, pause et navigation dans la scène En jeu.'],
