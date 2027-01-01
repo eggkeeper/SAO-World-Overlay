@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {timingSafeEqual} from 'node:crypto'
 crypto.subtle.timingSafeEqual=timingSafeEqual
 const panel=readFileSync('control.html','utf8')
-assert(!panel.includes('#key') && panel.split("'X-SAO'").length===5)
+assert(!panel.includes('#key') && panel.split("'X-SAO'").length===6)
 import next from './version.cjs'
 assert.equal(next('3.1.0'),'3.1.1')
 assert.equal(next('3.1.7','minor'),'3.2.0')
@@ -41,7 +41,7 @@ assert.equal((await send('/api/state','{}','https://example.net')).status,403)
 env.CONTROL_KEY='changed'
 assert.equal((await send('/api/state','{}')).status,403)
 console.log('OK')
-const worker=readFileSync('worker.js','utf8').replace(/^import .*$/m,'const gateway=null')
+const worker=readFileSync('worker.js','utf8').replace(/^import .*$/m,'const gateway=null').replace(/^import .*kingsduels.*$/m,'')
 const {Room}=await import('data:text/javascript;base64,'+Buffer.from(worker).toString('base64'))
 const rooms=new Map()
 env.ROOM.get=id=>{

@@ -11,7 +11,7 @@ module.exports=next
 if(require.main===module){
 const hash=require('node:crypto').createHash('sha256')
 const assets=fs.readdirSync('public',{recursive:true}).map(f=>'public/'+f.replaceAll('\\','/')).filter(f=>fs.statSync(f).isFile())
-for(const file of ['access.js','worker.js','control.html','profiles.html','wrangler.jsonc',...assets.sort()]){
+for(const file of ['access.js','worker.js','kingsduels.js','control.html','profiles.html','wrangler.jsonc',...assets.sort()]){
  const bytes=/\.(html|js|css|jsonc)$/.test(file)?fs.readFileSync(file,'utf8').replaceAll('\r\n','\n'):fs.readFileSync(file)
  hash.update(file).update(bytes)
 }

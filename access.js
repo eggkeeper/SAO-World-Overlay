@@ -94,7 +94,7 @@ async function github(code,verifier,env){
 export async function gateway(req,env){
  const url=new URL(req.url),path=url.pathname
  const room=env.ROOM.get(env.ROOM.idFromName('main'))
- const api=['/api/state','/api/image','/api/media','/api/live'].includes(path)
+ const api=['/api/state','/api/image','/api/media','/api/sound','/api/live'].includes(path)
 
  const profile=url.searchParams.get('profile')??'main'
  const profiles=async()=>await (await room.fetch(origin+'/internal/profiles')).json()

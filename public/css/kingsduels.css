@@ -1,0 +1,70 @@
+.kd-racine{position:absolute;inset:0;overflow:hidden;font-family:var(--font-ui);color:#fff;line-height:1}
+.kd-racine svg{display:block;width:100%;height:100%;overflow:visible}
+.kd-trait,.kd-eclat{position:absolute}
+.kd-eclat{opacity:0;z-index:30;pointer-events:none}
+.kd-voile{position:absolute;inset:0;opacity:0;z-index:10}
+.kd-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kd-reperes{display:flex;gap:16px;align-items:center}
+.kd-repere{width:13px;height:13px;transform:rotate(45deg);border:2px solid rgba(255,255,255,.75)}
+.kd-repere.kd-ici{background:#fff;transform:rotate(45deg) scale(1.35)}
+.kd-pouls{animation:kdPouls 1.8s ease-in-out var(--kd-t,0s) infinite}
+@keyframes kdPouls{50%{opacity:.35}}
+body.no-motion .kd-racine *,body.no-motion .kd-racine *::before{animation:none!important}
+.kd-b{background:#3a3172;--or:#ffd27a}
+.kd-b-toile{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.kd-b-voiles .kd-b-toile,.kd-b-brume .kd-b-toile{left:-120px;width:2160px}
+.kd-b-couche{position:absolute;inset:0}
+.kd-b-voiles,.kd-b-brume{position:absolute;inset:0;pointer-events:none;animation:kdDerive 60s ease-in-out var(--kd-t,0s) infinite alternate}
+.kd-b-brume{animation-duration:38s;animation-direction:alternate-reverse}
+@keyframes kdDerive{from{transform:translateX(-70px)}to{transform:translateX(70px)}}
+.kd-b-tete{position:absolute;left:56px;top:40px}
+.kd-b-tournoi{font-size:26px;font-weight:700;letter-spacing:.28em;color:#ffe0a3;text-shadow:0 2px 8px rgba(20,12,50,.8)}
+.kd-b-page{margin:10px 0 22px;font-family:var(--font-title);font-size:56px;letter-spacing:.04em;text-shadow:0 3px 16px rgba(20,12,50,.8)}
+.kd-b .kd-reperes{padding-left:4px}
+.kd-b-trait{background:#b9b4dc;border-radius:3px;box-shadow:0 0 0 2px rgba(16,14,50,.55)}
+.kd-b-plein{background:#ffe3a0;box-shadow:0 0 0 2px rgba(90,46,20,.55),0 0 14px 2px rgba(255,190,90,.85)}
+.kd-b-lueur{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;opacity:0;z-index:20;background:radial-gradient(circle,#fff 0 20%,rgba(255,226,150,.85) 40%,rgba(255,190,90,0) 70%)}
+/* le nom de l'étage, gravé sur sa corniche */
+.kd-b-etage{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center;gap:9px;height:34px;min-width:140px;padding:0 20px;font-size:22px;font-weight:700;letter-spacing:.06em;white-space:nowrap;color:#d6d3ef;background:linear-gradient(#3c3d6e,#242650);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}
+.kd-b-etage .kd-icone{width:19px;height:19px}
+.kd-b-ici{color:#33200a;background:linear-gradient(#ffe7ad,#f7b548)}
+.kd-b-conquis{color:#ffe0a3}
+/* un duel : une plaque d'acier scellée au mur */
+.kd-b-plaque{position:absolute;z-index:2}
+.kd-b-mur{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;border-radius:4px;background:#0c0f2a;box-shadow:0 0 0 2px #0c0f2a,0 0 0 3.5px #9a9cc9,0 10px 20px 2px rgba(8,8,34,.6)}
+.kd-b-rang{position:relative;display:flex;align-items:center;flex:1;min-height:0;padding-left:11px;color:#f4f4ff;background:linear-gradient(#3c4175,#2a2e5c)}
+.kd-b-rang:first-child{border-radius:3px 3px 0 0}.kd-b-rang:last-child{border-radius:0 0 3px 3px}
+.kd-b-rang .kd-nom{flex:1;padding-right:6px;font-weight:700;line-height:1.2}
+.kd-b-score{flex:none;display:grid;place-items:center;align-self:stretch;width:calc(var(--r)*.9);font-size:1.12em;font-weight:700;background:rgba(8,10,36,.35)}
+.kd-b-gagne{color:#3a2206;background:linear-gradient(#fff0c4,#ffd27a 55%,#f2b147)}
+.kd-b-gagne .kd-b-score{background:rgba(140,80,10,.2)}
+.kd-b-perd{color:#a6a6cb;background:linear-gradient(#20234a,#191c3d)}
+.kd-b-perd .kd-nom,.kd-b-perd .kd-b-score{font-weight:400}
+.kd-b-gagne::before{content:'';flex:none;margin-right:8px;border:.3em solid transparent;border-top:0;border-bottom:.5em solid #a35a08}
+.kd-b-vide{color:#b0b0d6;background:linear-gradient(#272b57,#212550)}
+.kd-b-vide .kd-nom{font-weight:400}
+.kd-b-etat{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:28px;margin-top:3px;padding:0 16px;font-size:20px;font-weight:700;letter-spacing:.06em;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,10px 100%)}
+.kd-b-etat .kd-icone{width:17px;height:17px}
+.kd-b-encours .kd-b-etat{color:#33200a;background:linear-gradient(#ffe7ad,#f7b548)}
+.kd-b-pret .kd-b-etat{color:#fff;background:linear-gradient(#5f7fd8,#3b56b0)}
+.kd-b-encours .kd-b-mur{box-shadow:0 0 0 2px #0c0f2a,0 0 0 5px #ffce6e,0 0 24px 6px rgba(255,190,90,.6)}
+.kd-b-cristal{position:absolute;left:50%;bottom:100%;width:24px;height:40px;margin:0 0 9px -12px;filter:drop-shadow(0 0 7px rgba(255,190,80,.95));animation:kdFlotte 2.4s ease-in-out var(--kd-t,0s) infinite}
+@keyframes kdFlotte{50%{transform:translateY(-8px)}}
+.kd-b-petite{position:absolute;left:0;right:0;bottom:100%;margin-bottom:12px;text-align:center;font-size:24px;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 8px rgba(20,12,50,.9)}
+.kd-b-voile{background:rgba(16,11,44,.64)}
+.kd-b-estoc{position:absolute;width:680px;height:18px;opacity:0;z-index:25;background:radial-gradient(closest-side,#fff 0 30%,rgba(255,226,160,.8) 50%,rgba(255,190,90,0));clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%)}
+.kd-b-eclair{position:absolute;inset:0;opacity:0;background:#fff8e2;box-shadow:0 0 34px #ffd27a}
+/* grands écrans */
+.kd-b-ombre{position:absolute;inset:0;background:radial-gradient(ellipse 980px 620px at 22% 47%,rgba(40,22,78,.78) 30%,rgba(60,30,90,.45) 62%,rgba(90,40,100,0))}
+.kd-b-sacre{position:absolute;left:96px;top:0;width:900px;height:1080px;display:flex;flex-direction:column;justify-content:center}
+.kd-b-sacre .kd-b-tournoi{font-size:34px}
+.kd-b-sommet{margin-top:34px;font-size:46px;letter-spacing:.06em}
+.kd-b-champion{margin:-.16em -.4em -.08em;padding:.28em .4em;font-family:var(--font-title);font-weight:700;color:#fff;text-shadow:0 0 44px rgba(255,190,90,.75),0 6px 18px rgba(20,12,50,.7)}
+.kd-b-titre{display:flex;align-items:center;align-self:flex-start;gap:18px;height:74px;padding:0 44px 0 30px;font-size:40px;font-weight:700;letter-spacing:.06em;color:#33200a;background:linear-gradient(#fff0c4,#ffd27a 55%,#f2b147);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%)}
+.kd-b-titre .kd-icone{width:42px;height:42px}
+.kd-b-parcours{margin-top:48px;display:grid;gap:12px;width:560px}
+.kd-b-victoire{display:flex;align-items:center;height:50px;font-size:31px;border-left:5px solid #ffd27a;background:linear-gradient(90deg,rgba(30,28,78,.9),rgba(30,28,78,.25))}
+.kd-b-points{width:112px;flex:none;text-align:center;font-weight:700;color:#ffe0a3}
+.kd-b-message{margin:26px 0 44px;font-family:var(--font-title);font-size:84px;line-height:1.08;overflow-wrap:anywhere;text-shadow:0 6px 22px rgba(20,12,50,.8)}
+.kd-b-patience{display:flex;gap:26px;padding-left:6px}
+.kd-b-patience div{width:20px;height:20px;transform:rotate(45deg);background:#ffd27a}

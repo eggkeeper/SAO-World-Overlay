@@ -1,6 +1,6 @@
 const {Miniflare,convertV4MiniflareOptions}=require(process.env.MF_PATH||'miniflare')
 const fs=require('fs'),assert=require('node:assert/strict')
-const script=fs.readFileSync('worker.js','utf8').replace(/^import .*$/m,'').replace('export default {fetch:gateway};',`export default {fetch(r,e){return e.ROOM.get(e.ROOM.idFromName('test')).fetch(r)}};`)
+const script=fs.readFileSync('worker.js','utf8').replace(/^import .*$/gm,'').replace('export default {fetch:gateway};',`export default {fetch(r,e){return e.ROOM.get(e.ROOM.idFromName('test')).fetch(r)}};`)
 const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script,compatibilityDate:'2025-12-01',bindings:{CONTROL_KEY:'fake'},durableObjects:{ROOM:{className:'Room',useSQLite:true}}}))
 async function run(slot,size){
  let id,version
