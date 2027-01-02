@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.10','Introduction du combat au centre, pastilles de score remplies et vainqueur illuminé en vert.'],
  ['3.5.9','Le bouton Actualiser le bracket rejoint Afficher/Masquer dans l’en-tête du déroulé.'],
  ['3.5.8','Dans King’s Duels, flèche native du bracket, scores de cast modifiables, points en pastilles animées, animation du vainqueur et BO7.'],
  ['3.5.7','Combats au-dessus du bracket, masque animé du bracket, BO réglable, points et annonce du vainqueur dans le bandeau de cast.'],

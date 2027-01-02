@@ -101,9 +101,9 @@ body.no-motion .kd-racine *,body.no-motion .kd-racine *::before{animation:none!i
 body.kd-bracket-hidden #bg,body.kd-bracket-hidden #scene-kingsduels{opacity:0}
 body.no-motion #bg,body.no-motion #scene-kingsduels{transition:none}
 /* Bandeau de cast du combat sélectionné */
-#kdCastOverlay{position:absolute;left:0;right:0;top:14px;z-index:150;display:none;pointer-events:none;color:#fff;font-family:var(--font-ui,system-ui)}
+#kdCastOverlay{position:fixed;inset:0;z-index:150;display:none;pointer-events:none;color:#fff;font-family:var(--font-ui,system-ui)}
 #kdCastOverlay.visible{display:block}
-.kd-cast-board{width:min(960px,92%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 178px minmax(0,1fr);align-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.kd-cast-board{position:absolute;top:14px;left:0;right:0;width:min(960px,92%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 178px minmax(0,1fr);align-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));transition:opacity .28s ease}.kd-cast-intro{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:clamp(22px,5vw,100px);padding:24px;box-sizing:border-box;text-align:center;text-shadow:0 6px 24px #000,0 0 42px rgba(20,40,65,.95)}.kd-cast-intro strong{max-width:39vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(48px,8vw,118px);font-weight:900;letter-spacing:.015em}.kd-cast-intro span{flex:none;color:#ffc45a;font-size:clamp(28px,4vw,58px);font-weight:900;letter-spacing:.16em}.kd-cast-introducing .kd-cast-intro{display:flex}.kd-cast-introducing .kd-cast-board{opacity:0}.kd-cast-introducing .kd-cast-intro strong:first-child{animation:kdIntroLeft 1.6s cubic-bezier(.2,.8,.2,1) both}.kd-cast-introducing .kd-cast-intro span{animation:kdIntroVs 1.6s .08s cubic-bezier(.2,.8,.2,1) both}.kd-cast-introducing .kd-cast-intro strong:last-child{animation:kdIntroRight 1.6s cubic-bezier(.2,.8,.2,1) both}
 .kd-cast-side{display:flex;min-width:0;flex-direction:column;align-items:stretch}
 .kd-cast-team{height:60px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 30px;background:linear-gradient(180deg,rgba(23,39,58,.97),rgba(7,15,25,.96));border:1px solid rgba(220,237,255,.55);overflow:hidden;transition:opacity .35s ease,background .35s ease,border-color .35s ease,box-shadow .35s ease}
 .kd-cast-team-a{justify-content:flex-end;clip-path:polygon(0 0,calc(100% - 34px) 0,100% 50%,calc(100% - 34px) 100%,0 100%,14px 50%);border-right:0;background:linear-gradient(100deg,rgba(9,20,34,.97),rgba(17,42,63,.98) 72%,rgba(28,78,108,.95))}
@@ -114,15 +114,15 @@ body.no-motion #bg,body.no-motion #scene-kingsduels{transition:none}
 .kd-cast-points{min-height:26px;display:flex;align-items:center;justify-content:center;gap:9px;margin:5px 12px 0;color:#eaf4ff;text-shadow:0 2px 4px #000;font-weight:800}
 .kd-cast-point-slots{display:flex;gap:9px}
 .kd-cast-point-dot{width:12px;height:12px;border:1px solid rgba(255,255,255,.76);border-radius:50%;background:rgba(6,16,30,.78);box-shadow:0 1px 5px #0008;transition:background .22s ease,box-shadow .22s ease,transform .22s ease}
-.kd-cast-team-a .kd-cast-point-dot.on{background:#45b8ff;border-color:#d6f2ff;box-shadow:0 0 9px #39b6ff}
-.kd-cast-team-b .kd-cast-point-dot.on{background:#f49a22;border-color:#ffe0a6;box-shadow:0 0 9px #ff9a19}
+.kd-cast-side-a .kd-cast-point-dot.on{background:#45b8ff;border-color:#d6f2ff;box-shadow:0 0 9px #39b6ff;transform:scale(1.12)}
+.kd-cast-side-b .kd-cast-point-dot.on{background:#f49a22;border-color:#ffe0a6;box-shadow:0 0 9px #ff9a19;transform:scale(1.12)}
 .kd-cast-center{position:relative;z-index:2;min-height:106px;margin:0 -8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border:1px solid #fff;border-radius:4px;background:linear-gradient(180deg,#f8fbff,#e1e9ef);color:#29394a;box-shadow:0 5px 16px #0008}
 .kd-cast-heading{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .kd-cast-scores{display:flex;align-items:center;justify-content:center;gap:15px;line-height:1}
 .kd-cast-scores b{min-width:30px;text-align:center;font-size:clamp(30px,3vw,44px);font-weight:900;font-variant-numeric:tabular-nums}
 .kd-cast-vs{font-size:13px;font-weight:900;letter-spacing:.1em;color:#d07d0b;text-shadow:0 1px #fff}
 .kd-cast-bo{min-width:50px;margin-top:3px;padding:3px 12px;border-top:1px solid rgba(41,57,74,.22);border-radius:3px;background:linear-gradient(#ffc95c,#e58d0c);color:#fff;text-align:center;font-size:12px;font-weight:900;letter-spacing:.12em;text-shadow:0 1px 2px #704000}
-#kdCastOverlay.kd-cast-winner-a .kd-cast-team-a,#kdCastOverlay.kd-cast-winner-b .kd-cast-team-b{border-color:#ffe29a;box-shadow:0 0 22px rgba(255,190,68,.65),inset 0 0 24px rgba(255,190,68,.26);animation:kdCastWinnerGlow .8s ease-out both}
+#kdCastOverlay.kd-cast-winner-a .kd-cast-team-a,#kdCastOverlay.kd-cast-winner-b .kd-cast-team-b{border-color:#aaffc5;background:linear-gradient(180deg,rgba(20,94,58,.99),rgba(7,45,30,.98));box-shadow:0 0 24px rgba(59,255,139,.68),inset 0 0 24px rgba(69,255,153,.28);animation:kdCastWinnerGlow .8s ease-out both}
 #kdCastOverlay.kd-cast-winner-a .kd-cast-team-b,#kdCastOverlay.kd-cast-winner-b .kd-cast-team-a{opacity:1;border-color:rgba(255,106,116,.9);background:linear-gradient(180deg,rgba(111,31,40,.98),rgba(47,10,17,.97));box-shadow:0 0 18px rgba(255,50,68,.48),inset 0 0 18px rgba(255,50,68,.2)}
 .kd-cast-points.kd-point-scored{animation:kdPointScored .68s cubic-bezier(.2,.8,.2,1)}
 .kd-cast-side.kd-side-point-scored .kd-cast-team{animation:kdSidePointScored .68s ease-out}
@@ -133,9 +133,12 @@ body.no-motion #bg,body.no-motion #scene-kingsduels{transition:none}
 @keyframes kdCastLeft{from{opacity:0;transform:translateX(-150px)}to{opacity:1;transform:translateX(0)}}
 @keyframes kdCastRight{from{opacity:0;transform:translateX(150px)}to{opacity:1;transform:translateX(0)}}
 @keyframes kdCastCenter{from{opacity:0;transform:scale(.6,.7)}to{opacity:1;transform:scale(1)}}
+@keyframes kdIntroLeft{0%{opacity:0;transform:translateX(-90px) scale(.78)}18%,68%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateY(-65px) scale(.86)}}
+@keyframes kdIntroRight{0%{opacity:0;transform:translateX(90px) scale(.78)}18%,68%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateY(-65px) scale(.86)}}
+@keyframes kdIntroVs{0%{opacity:0;transform:scale(.6)}20%,68%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-45px) scale(.8)}}
 @keyframes kdCastExit{to{opacity:0;transform:translateY(-12px)}}
 @keyframes kdPointScored{0%{transform:scale(.8);filter:brightness(1)}38%{transform:scale(1.35);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
 @keyframes kdSidePointScored{0%,100%{filter:drop-shadow(0 0 0 transparent)}38%{filter:drop-shadow(0 0 16px rgba(255,211,113,.95))}}
 @keyframes kdCastWinnerGlow{0%{filter:brightness(1)}35%{filter:brightness(1.35)}100%{filter:brightness(1)}}
-@media(max-width:850px){.kd-cast-board{grid-template-columns:minmax(0,1fr) 136px minmax(0,1fr)}.kd-cast-team{height:56px;padding:0 14px;gap:9px}.kd-cast-center{min-height:100px;padding:7px}.kd-cast-team strong{font-size:18px}}
+@media(max-width:850px){.kd-cast-intro{gap:4vw}.kd-cast-intro strong{max-width:40vw;font-size:clamp(36px,9vw,76px)}.kd-cast-board{grid-template-columns:minmax(0,1fr) 136px minmax(0,1fr)}.kd-cast-team{height:56px;padding:0 14px;gap:9px}.kd-cast-center{min-height:100px;padding:7px}.kd-cast-team strong{font-size:18px}}
 body.no-motion #kdCastOverlay *{animation:none!important}
