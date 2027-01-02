@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.22','Boutons Afficher/Masquer Bounties et Rewards accessibles depuis les en-têtes sans ouvrir leurs déroulés.'],
  ['3.5.21','Podium Rewards forcé sur une rangée avec une base commune et Top 3 à droite.'],
  ['3.5.20','Cases Rewards alignées en bas, dimensionnées selon 4/3/2 lignes et rapprochées du bandeau-titre.'],
  ['3.5.19','Rewards en podium : Top 2 à gauche, Top 1 au centre, Top 3 à droite avec fonds argent, or et bronze.'],
