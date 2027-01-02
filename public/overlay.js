@@ -109,14 +109,23 @@ async function playDuelSound(slot){
  source.buffer=buffer;gain.gain.value=Math.max(0,Math.min(100,state.kdVolume))/100
  source.connect(gain).connect(duelAudio.destination);source.start()
 }
+let kdCastCurrent='',kdCastHideTimer=0;
+function renderCombat(active,b){
+ const box=$('#kdCastOverlay'),selected=String(state.kdCastMatch||''),match=active&&b&&selected?b.matchs.find(m=>String(m.id)===selected):null
+ if(!match){kdCastCurrent='';if(!box.classList.contains('visible'))return;box.classList.remove('kd-cast-enter');if(!state.motion){box.classList.remove('visible','kd-cast-leave');box.setAttribute('aria-hidden','true');return}box.classList.add('kd-cast-leave');clearTimeout(kdCastHideTimer);kdCastHideTimer=setTimeout(()=>{if(box.classList.contains('kd-cast-leave')){box.classList.remove('visible','kd-cast-leave');box.setAttribute('aria-hidden','true')}},320);return}
+ clearTimeout(kdCastHideTimer);box.classList.remove('kd-cast-leave');box.classList.add('visible');box.setAttribute('aria-hidden','false')
+ $('#kdCastTitle').textContent=state.kdTitle||'KING’S DUELS';$('#kdCastNameA').textContent=b.joueurs?.[match.a]?.nom||'À déterminer';$('#kdCastNameB').textContent=b.joueurs?.[match.b]?.nom||'À déterminer';$('#kdCastScoreA').textContent=match.sa??0;$('#kdCastScoreB').textContent=match.sb??0
+ if(selected!==kdCastCurrent){kdCastCurrent=selected;box.classList.remove('kd-cast-enter');if(state.motion){void box.offsetWidth;box.classList.add('kd-cast-enter')}}
+}
 function renderDuels(){
- const active=mode==='kingsduels'
+ const active=mode==='kingsduels',castActive=active||mode==='game'
+ if(duelRaw!==state.kdBracket){duelRaw=state.kdBracket;duelBracket=duelRaw?JSON.parse(duelRaw):null}
+ renderCombat(castActive,duelBracket)
  if(!active&&!duels)return
  if(active)loadDuelSounds()
- if(duelRaw!==state.kdBracket){duelRaw=state.kdBracket;duelBracket=duelRaw?JSON.parse(duelRaw):null}
  duels??=KD.scene($('#scene-kingsduels'),KDDessin,playDuelSound)
  const art=JSON.parse(state.kdSounds||'{}').aincrad,image=art&&saoUrl('/api/sound?slot=aincrad&v='+art)
- duels.maj(duelBracket,{image,actif:active,anime:state.motion,page:state.kdPage||'auto',titre:state.kdTitle})
+ duels.maj(duelBracket,{image,actif:active&&state.kdBracketVisible!==false,anime:state.motion,page:state.kdPage||'auto',titre:state.kdTitle})
 }
 connect();snapshot();setInterval(tick,250);setInterval(rotateSchedule,250);setInterval(reminderTick,250);
 
