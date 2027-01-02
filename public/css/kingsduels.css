@@ -1,0 +1,97 @@
+.kd-racine{position:absolute;inset:0;overflow:hidden;font-family:var(--font-ui);color:#fff;line-height:1}
+.kd-racine svg{display:block;width:100%;height:100%;overflow:visible}
+.kd-trait,.kd-eclat{position:absolute}
+.kd-eclat{opacity:0;z-index:30;pointer-events:none}
+.kd-voile{position:absolute;inset:0;opacity:0;z-index:10}
+.kd-nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kd-reperes{display:flex;gap:16px;align-items:center}
+.kd-repere{width:13px;height:13px;transform:rotate(45deg);border:2px solid rgba(255,255,255,.75)}
+.kd-repere.kd-ici{background:#fff;transform:rotate(45deg) scale(1.35)}
+.kd-pouls{animation:kdPouls 1.8s ease-in-out var(--kd-t,0s) infinite}
+@keyframes kdPouls{50%{opacity:.35}}
+body.no-motion .kd-racine *,body.no-motion .kd-racine *::before{animation:none!important}
+.kd-a{--encre:#3a3f47;text-rendering:geometricPrecision}
+.kd-a-couche{position:absolute;inset:0}
+.kd-a-orbe{flex:none;display:grid;place-items:center;border-radius:50%;width:52px;height:52px;color:#8c939c;background:radial-gradient(circle at 38% 28%,#fff 0 30%,#e4e8ec 62%,#c3cad2);box-shadow:0 0 0 4px rgba(255,255,255,.28),0 5px 14px rgba(3,14,40,.45),inset 0 -2px 3px rgba(40,60,90,.2)}
+.kd-a-orbe .kd-icone{width:54%;height:54%}
+.kd-a-active,.kd-a-ici .kd-a-orbe{color:#fff;background:radial-gradient(circle at 38% 28%,#ffdc8a,#f8ab28 52%,#dd8100);box-shadow:0 0 0 4px rgba(255,214,130,.45),0 5px 16px rgba(3,14,40,.45),inset 0 2px 2px rgba(255,255,255,.55)}
+.kd-a-passe .kd-a-orbe{color:#e59310}
+.kd-a-tete{position:absolute;left:58px;top:34px;display:flex;align-items:center;gap:24px}
+.kd-a-tete .kd-a-orbe{width:84px;height:84px}
+.kd-a-tournoi{font-size:24px;font-weight:700;letter-spacing:.3em;color:#ffdf9c;text-shadow:0 2px 6px rgba(3,14,40,.6)}
+.kd-a-page{margin-top:8px;font-family:var(--font-title);font-size:54px;letter-spacing:.05em;text-shadow:0 3px 14px rgba(3,14,40,.6)}
+.kd-a-droite{position:absolute;right:60px;top:52px;display:flex;align-items:center;gap:36px}
+.kd-a-compte{display:flex;align-items:center;gap:14px;height:48px;padding:0 24px 0 16px;border-radius:24px 4px 4px 24px;font-size:26px;font-weight:700;color:var(--encre);background:linear-gradient(#fff,#e6eaee);box-shadow:0 6px 16px rgba(3,14,40,.4)}
+.kd-a-compte .kd-icone{width:26px;height:26px;color:#e08700}
+.kd-a-tour{position:absolute;display:flex;align-items:center;gap:16px;height:52px}
+.kd-a-titre{font-size:28px;font-weight:700;letter-spacing:.06em;white-space:nowrap;color:rgba(255,255,255,.78);text-shadow:0 2px 6px rgba(3,14,40,.7)}
+.kd-a-ici .kd-a-titre{color:#fff}
+.kd-a-fil{flex:1;height:2px;margin-right:14px;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.18))}
+.kd-a-passe .kd-a-fil{height:4px;background:linear-gradient(90deg,#ffc54d,#f5a623)}
+.kd-a-colonne{position:absolute;transform-origin:50% 0;border-radius:6px;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.05) 70%,rgba(255,255,255,0));box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.kd-a-trait{background:rgba(226,240,255,.6);border-radius:2px}
+.kd-a-plein{background:#ffb637;box-shadow:0 0 10px rgba(255,170,40,.75)}
+.kd-a-lueur{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;opacity:0;z-index:20;background:radial-gradient(circle,#fff 0 22%,rgba(255,206,104,.85) 40%,rgba(255,170,40,0) 70%)}
+/* un duel */
+.kd-a-duel{position:absolute;display:flex;flex-direction:column;gap:4px}
+.kd-a-rang{position:relative;display:flex;align-items:center;height:var(--r);color:var(--encre);border-radius:3px;background:linear-gradient(#fff,#f3f5f7 45%,#dfe4e9);box-shadow:0 4px 10px rgba(3,14,40,.34),inset 0 1px 0 #fff}
+.kd-a-graine{flex:none;display:grid;place-items:center;width:calc(var(--r) + 6px);height:calc(var(--r) + 6px);margin:-3px 0 -3px calc(var(--r)*-.5);border-radius:50%;font-size:.78em;font-weight:700;color:#7b848f;background:radial-gradient(circle at 38% 28%,#fff 0 30%,#e7ebef 64%,#c9d0d8);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 3px 8px rgba(3,14,40,.4)}
+.kd-a-texte{flex:1;min-width:0;padding:0 .45em 0 .5em}
+.kd-a-texte .kd-nom{font-weight:700;line-height:1.12;letter-spacing:.015em}
+.kd-a-vie{position:relative;height:.2em;margin-top:.03em;transform:skewX(-35deg);background:#aab3bd;overflow:hidden}
+.kd-a-pv{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(#b9f075,#63c22c)}
+.kd-a-jaune{background:linear-gradient(#ffe777,#e9b91c)}
+.kd-a-rouge{background:linear-gradient(#ff8c74,#dc3524)}
+.kd-a-score{flex:none;display:grid;place-items:center;width:calc(var(--r)*1.25);height:100%;font-size:1.18em;font-weight:700;border-left:1px solid rgba(30,50,80,.16)}
+.kd-a-gagne{transform:translateX(12px);color:#fff;background:linear-gradient(#ffc95a,#f6a31f 52%,#e28a05);box-shadow:0 5px 14px rgba(3,14,40,.4),inset 0 1px 0 rgba(255,255,255,.75)}
+.kd-a-gagne .kd-nom,.kd-a-gagne .kd-a-score{text-shadow:0 1px 2px rgba(120,60,0,.65)}
+.kd-a-gagne .kd-a-score{border-left-color:rgba(255,255,255,.5);background:rgba(140,70,0,.16)}
+.kd-a-gagne .kd-a-graine{color:#d98200}
+.kd-a-gagne .kd-a-vie{background:rgba(120,60,0,.4)}
+.kd-a-gagne::after{content:'';position:absolute;left:100%;top:50%;margin-top:-.42em;border:.42em solid transparent;border-left:.5em solid #ee9a14;border-right:0}
+.kd-a-perd{color:#7f8893;background:linear-gradient(#cfd6de,#b9c2cc);box-shadow:0 3px 8px rgba(3,14,40,.28)}
+.kd-a-perd .kd-nom,.kd-a-perd .kd-a-score{color:#596370;font-weight:400}
+.kd-a-perd .kd-a-graine{color:#8a939e;background:#c6ced6;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.kd-a-perd .kd-a-vie{background:#8f99a5}
+.kd-a-perd .kd-a-pv{transform:scaleX(.035);background:#dc3524}
+.kd-a-vide{color:#dcebfb;background:linear-gradient(rgba(190,220,250,.3),rgba(150,190,235,.2));box-shadow:inset 0 0 0 1.5px rgba(222,239,255,.5)}
+.kd-a-vide .kd-nom{font-weight:400}
+.kd-a-vide .kd-a-graine{color:#e6f2ff;background:#4f78ad;box-shadow:0 0 0 2px rgba(222,239,255,.5)}
+.kd-a-etat{position:absolute;right:0;top:0;bottom:0;width:calc(var(--r)*1.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22em;font-size:.74em;font-weight:700;letter-spacing:.05em;color:#fff;border-radius:0 3px 3px 0}
+.kd-a-etat .kd-icone{width:1.9em;height:1.9em}
+.kd-a-encours .kd-a-etat{background:linear-gradient(#ffbf45,#e88c05);text-shadow:0 1px 2px rgba(120,60,0,.7)}
+.kd-a-pret .kd-a-etat{background:linear-gradient(#5db4f6,#1f79cf);text-shadow:0 1px 2px rgba(0,30,80,.6)}
+.kd-a-encours .kd-a-rang,.kd-a-pret .kd-a-rang{padding-right:calc(var(--r)*1.55)}
+.kd-a-encours::before{content:'';position:absolute;inset:-7px -7px -7px calc(var(--r)*-.5 - 9px);border-radius:calc(var(--r)) 7px 7px calc(var(--r));border:3px solid #ffc54d;box-shadow:0 0 16px rgba(255,180,50,.65);animation:kdPouls 1.8s ease-in-out var(--kd-t,0s) infinite}
+.kd-a-petite{position:absolute;left:0;bottom:100%;margin-bottom:12px;font-size:26px;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 6px rgba(3,14,40,.8)}
+.kd-a-voile{background:rgba(5,16,42,.66)}
+.kd-a-coup{position:absolute;left:0;width:60%;opacity:0;background:linear-gradient(90deg,transparent,#fff 60%,transparent)}
+.kd-a-eclair{position:absolute;inset:0;opacity:0;border-radius:3px;background:#ffd98a;box-shadow:0 0 30px #ffc04a}
+/* grands écrans */
+.kd-a-cercles{position:absolute}
+.kd-a-fenetre{position:absolute;left:50%;color:var(--encre);text-align:center;border-radius:6px;background:linear-gradient(#fff,#eceff2);box-shadow:0 26px 70px rgba(3,14,40,.55),inset 0 0 0 1px #fff}
+.kd-a-entete{position:relative;padding:26px;font-size:34px;letter-spacing:.1em;border-bottom:1px solid rgba(30,50,80,.16)}
+.kd-a-entete::after{content:'';position:absolute;left:50%;bottom:-2px;width:220px;height:3px;margin-left:-110px;background:#f5a623}
+.kd-a-avis{top:380px;width:980px;margin-left:-490px}
+.kd-a-message{padding:64px 50px;font-size:54px;line-height:1.15;overflow-wrap:anywhere}
+.kd-a-pied{display:flex;justify-content:center;gap:26px;padding:28px;border-radius:0 0 6px 6px;background:linear-gradient(#e0e5ea,#cfd6dd)}
+.kd-a-point{width:20px;height:20px;border-radius:50%;background:#f5a623}
+/* le sacre */
+.kd-a-ciel,.kd-a-derive,.kd-a-brume,.kd-a-embleme{position:absolute;inset:0}
+.kd-a-ciel{background:#1559ad}
+.kd-a-derive{transform-origin:72% 45%;animation:kdApproche 45s ease-in-out var(--kd-t,0s) infinite alternate}
+@keyframes kdApproche{from{transform:scale(1)}to{transform:scale(1.045)}}
+.kd-a-photo{display:block;width:100%;height:100%;object-fit:cover}
+.kd-a-brume{background:linear-gradient(90deg,rgba(4,26,74,.9),rgba(5,32,88,.8) 30%,rgba(8,46,112,.48) 46%,rgba(10,60,140,0) 62%)}
+.kd-a-geante{position:absolute;left:1250px;top:390px;width:300px;height:300px;box-shadow:0 0 0 14px #fff,0 0 0 16px rgba(3,14,40,.15),0 20px 60px rgba(3,14,40,.55),inset 0 5px 5px rgba(255,255,255,.55)}
+.kd-a-sacre{position:absolute;left:96px;top:0;width:940px;height:1080px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.kd-a-sacre .kd-a-tournoi{font-size:36px;text-shadow:0 2px 8px rgba(3,16,50,.9)}
+.kd-a-sommet{margin-top:34px;font-size:48px;letter-spacing:.05em;text-shadow:0 3px 12px rgba(3,16,50,.8)}
+.kd-a-champion{max-width:980px;margin:12px -.2em 0;padding:0 .2em;line-height:1.3;font-family:var(--font-title);font-weight:700;text-shadow:0 .035em 0 rgba(4,26,74,.9),0 8px 30px rgba(3,16,50,.75)}
+.kd-a-ruban{display:flex;align-items:center;gap:22px;height:78px;margin:16px 0 0 10px;padding-right:46px;font-size:42px;font-weight:700;letter-spacing:.05em;border-radius:39px 5px 5px 39px;background:linear-gradient(#ffc95a,#f6a31f 52%,#e28a05);box-shadow:0 10px 26px rgba(3,14,40,.5),inset 0 2px 0 rgba(255,255,255,.7);text-shadow:0 2px 3px rgba(120,60,0,.75)}
+.kd-a-ruban .kd-a-orbe{width:98px;height:98px;margin-left:-10px;box-shadow:0 0 0 6px #fff,0 8px 20px rgba(3,14,40,.5),inset 0 2px 2px rgba(255,255,255,.55)}
+.kd-a-parcours{display:grid;gap:15px;margin:54px 0 0 10px}
+.kd-a-victoire{display:flex;align-items:center;gap:20px;width:560px;height:54px;padding-right:22px;font-size:32px;font-weight:700;color:var(--encre);border-radius:27px 4px 4px 27px;background:linear-gradient(#fff,#f1f4f7 50%,#dfe5eb);box-shadow:0 7px 18px rgba(3,14,40,.42),inset 0 1px 0 #fff}
+.kd-a-victoire .kd-a-orbe{width:62px;height:62px;margin-left:-8px;color:#e08700}
+.kd-a-victoire .kd-nom{flex:1;line-height:1.4}
+.kd-a-points{flex:none;color:#b96a00}
