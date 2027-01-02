@@ -1,6 +1,6 @@
 import { gateway, checkCode } from './access.js';
 import { lireChallonge } from './kingsduels.js';
-const defaults={kdLink:'',kdTitle:'KING’S DUELS II',kdLive:false,kdInterval:60,kdPage:'auto',kdRefresh:0,kdSound:true,kdVolume:35,kdBracket:'',kdSounds:'{}',kdStatus:'',kdAt:0,kdCalls:'',videoVersion:"",videoVisible:false,videoPlaying:false,videoPosition:0,videoAt:0,videoMuted:true,image2Visible:false,image2Title:"",image2Version:"",imageVisible:false,imageTitle:"",imageVersion:"",quizVisible:false,quizBoardVisible:true,quizBoardCentered:false,quizQuestion:'',quizAnswer:'',quizTitle:'GIVEAWAY — QUESTION',quizPlayers:'[]',quizAward:'',scene:'starting',name:'PERFECTION',pseudo:'[PF] EggKeeper',kicker:'',title:'LINK START',subtitle:'Le stream va bientôt commencer',timerLabel:'Le stream commence dans',program:'Farm de clés Illfang\nProgression Hardcore',pauseTitle:'PAUSE',pauseText:'Le stream reprend dans quelques instants',endTitle:"MERCI D’AVOIR REGARDÉ",endText:'À très bientôt',socials:'',ticker:'Perfection ◆ SAO World',speed:45,reminderEnabled:true,reminderInterval:300,reminderDuration:15,reminderTrigger:0,showTimer:true,motion:true,hex:true,remaining:300,total:300,running:false,end:0};
+const defaults={kdLink:'',kdTitle:'KING’S DUELS II',kdLive:false,kdInterval:60,kdPage:'auto',kdRefresh:0,kdSound:true,kdVolume:35,kdBracket:'',kdSounds:'{}',kdStatus:'',kdAt:0,kdCalls:'',videoVersion:"",videoVisible:false,videoPlaying:false,videoPosition:0,videoAt:0,videoVolume:1,videoTitle:"",videoFullscreen:false,videoFullscreenDuration:1,image2Visible:false,image2Title:"",image2Version:"",imageVisible:false,imageTitle:"",imageVersion:"",quizVisible:false,quizBoardVisible:true,quizBoardCentered:false,quizQuestion:'',quizAnswer:'',quizTitle:'GIVEAWAY — QUESTION',quizPlayers:'[]',quizAward:'',scene:'starting',name:'PERFECTION',pseudo:'[PF] EggKeeper',kicker:'',title:'LINK START',subtitle:'Le stream va bientôt commencer',timerLabel:'Le stream commence dans',program:'Farm de clés Illfang\nProgression Hardcore',pauseTitle:'PAUSE',pauseText:'Le stream reprend dans quelques instants',endTitle:"MERCI D’AVOIR REGARDÉ",endText:'À très bientôt',socials:'',ticker:'Perfection ◆ SAO World',speed:45,reminderEnabled:true,reminderInterval:300,reminderDuration:15,reminderTrigger:0,showTimer:true,motion:true,hex:true,remaining:300,total:300,running:false,end:0};
 
 // Écrits par le serveur seul, jamais par le panneau.
 const serverOnly=['videoVersion','kdBracket','kdSounds','kdStatus','kdAt','kdCalls']
@@ -195,7 +195,7 @@ async function removeMedia(ctx,key,prefix,url){
    await discardLegacy(tx,key)
    state[key+'Version']=''
    state[key+'Visible']=false
-   if(key==='video')Object.assign(state,{videoPlaying:false,videoAt:0,videoPosition:0,videoMuted:true})
+   if(key==='video')Object.assign(state,{videoPlaying:false,videoAt:0,videoPosition:0})
    await tx.put('state',state)
   }
   return state

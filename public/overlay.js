@@ -120,22 +120,20 @@ function renderDuels(){
 }
 connect();snapshot();setInterval(tick,250);setInterval(rotateSchedule,250);setInterval(reminderTick,250);
 
+let videoPopupShown=false,videoCloseTimer
 function syncVideo(){
- const box=$('#videoWindow'),v=$('#videoContent')
- if(mode!=='game'||!state.videoVisible||!state.videoVersion){
-  box.style.display='none';box.classList.remove('quiz-open');v.pause();return
- }
- box.style.display='block';box.classList.add('quiz-open')
- v.muted=state.videoMuted!==false
- if(v.dataset.version!==state.videoVersion){
-  v.dataset.version=state.videoVersion
-  v.onloadedmetadata=syncVideo
-  v.src=saoUrl('/api/media?slot=video&v='+encodeURIComponent(state.videoVersion))
+ const box=$('#videoWindow'),layer=$('#videoLayer'),v=$('#videoContent'),heading=$('#videoHeading'),shown=mode==='game'&&state.videoVisible&&!!state.videoVersion
+ if(!shown){
+  if(videoPopupShown){videoPopupShown=false;clearTimeout(videoCloseTimer);box.classList.remove('quiz-open','quiz-close');if(!state.motion){box.style.display='none';v.pause()}else{void box.offsetWidth;box.classList.add('quiz-close');videoCloseTimer=setTimeout(()=>{box.style.display='none';box.classList.remove('quiz-close');v.pause()},480)}}
+  else if(box.classList.contains('quiz-close'))return
+  else{clearTimeout(videoCloseTimer);box.style.display='none';box.classList.remove('quiz-open','quiz-close');v.pause()}
   return
  }
+ clearTimeout(videoCloseTimer);videoPopupShown=true;const d=Math.max(.1,Math.min(30,Number(state.videoFullscreenDuration)||1));box.style.setProperty('--video-expand-duration',d+'s');layer.classList.toggle('video-fullscreen',!!state.videoFullscreen);box.style.display='flex';heading.textContent=state.videoTitle||'';heading.style.display=heading.textContent?'flex':'none';box.classList.remove('quiz-close');if(!box.classList.contains('quiz-open')){void box.offsetWidth;box.classList.add('quiz-open')}
+ v.muted=true;v.volume=0
+ if(v.dataset.version!==state.videoVersion){v.dataset.version=state.videoVersion;v.preload='auto';v.onloadedmetadata=syncVideo;v.src=saoUrl('/api/media?slot=video&v='+encodeURIComponent(state.videoVersion));return}
  if(!Number.isFinite(v.duration))return
  const t=Math.min(v.duration,state.videoPosition+(state.videoPlaying?Math.max(0,Date.now()-state.videoAt)/1000:0))
- if(Math.abs(v.currentTime-t)>.35||!state.videoPlaying)v.currentTime=t
- if(state.videoPlaying&&t<v.duration)v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})
- else v.pause()
+ if(Math.abs(v.currentTime-t)>(state.videoPlaying ? .35 : .001))v.currentTime=t
+ if(state.videoPlaying&&t<v.duration)v.play().catch(()=>{});else v.pause()
 }
