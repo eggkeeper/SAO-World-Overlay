@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.17','Le bandeau en jeu peut être affiché ou masqué par animation depuis En jeu ou King’s Duels.'],
  ['3.5.16','Bounties et rewards King’s Duels personnalisables et affichables avec animation dans la scène En jeu.'],
  ['3.5.14','Le bandeau en jeu et ses réglages sont aussi disponibles dans la scène et la personnalisation King’s Duels.'],
  ['3.5.13','Le bouton Fin du combat reste visible dans les commandes, même avant l’annonce du vainqueur.'],
