@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.19','Rewards en podium : Top 2 à gauche, Top 1 au centre, Top 3 à droite avec fonds argent, or et bronze.'],
  ['3.5.18','Fenêtres Bounties et Rewards reprennent la fenêtre SAO, le texte des primes passe en anglais et les médailles sont teintées légèrement.'],
  ['3.5.17','Le bandeau en jeu peut être affiché ou masqué par animation depuis En jeu ou King’s Duels.'],
  ['3.5.16','Bounties et rewards King’s Duels personnalisables et affichables avec animation dans la scène En jeu.'],
