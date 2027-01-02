@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.13','Le bouton Fin du combat reste visible dans les commandes, même avant l’annonce du vainqueur.'],
  ['3.5.12','Animation des points rétablie; bouton Fin du combat remplace Masquer le combat.'],
  ['3.5.11','Annonce du combat au centre avant lancement, puis révélation du vainqueur sur demande.'],
  ['3.5.10','Introduction du combat au centre, pastilles de score remplies et vainqueur illuminé en vert.'],
