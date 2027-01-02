@@ -154,10 +154,13 @@ function initImages(){
  section.innerHTML=`<summary>Vidéo</summary>
  <label>Vidéo (MP4, WebM · 2 Go maximum)<input type="file" id="videoFile" accept="video/mp4,video/webm"></label>
  <button id="videoUpload">Importer la vidéo</button><progress hidden max="1"></progress>
- <p>La fenêtre apparaît en scène En jeu. L’aperçu reste muet. Le fichier importé est accessible via le lien de diffusion.</p>
- <video id="videoPreview" playsinline muted preload="metadata" style="width:100%;max-height:300px;background:#060e19" hidden></video>
+ <p>La vidéo sort du navigateur du panneau; la source OBS reste muette pour éviter le doublon.</p>
+ <label>Titre facultatif au-dessus de la vidéo<input id="videoTitleDraft" maxlength="100" placeholder="Ex. Moment fort"></label><button id="videoTitleSave" type="button">Appliquer le titre</button>
+ <video id="videoPreview" playsinline preload="metadata" style="width:100%;max-height:300px;background:#060e19;cursor:pointer" hidden></video>
  <div id="videoTools" hidden><div style="display:flex;align-items:center;gap:12px"><input aria-label="Position de lecture" id="videoSeek" style="flex:1;min-width:0;accent-color:#ffc565" type="range" min="0" max="0" step="0.1" value="0"><output id="videoClock">0:00 / 0:00</output></div>
- <div style="display:flex;flex-wrap:wrap;gap:8px"><button id="videoToggle"></button><button id="videoPlay">▶ Lecture</button><button id="videoBack">−10 s</button><button id="videoNext">+10 s</button><button id="videoSound"></button></div></div>`
+ <div style="display:flex;align-items:center;gap:10px;margin:10px 0"><label for="videoVolume" style="margin:0">Volume</label><input id="videoVolume" aria-label="Volume" type="range" min="0" max="100" step="1" value="100" style="writing-mode:vertical-lr;direction:rtl;height:110px;width:24px;accent-color:#ffc565"><output id="videoVolumeValue">100 %</output></div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button id="videoToggle"></button><button id="videoFullscreen"></button><button id="videoPlay">▶ Lecture</button><button id="videoBack">−10 s</button><button id="videoNext">+10 s</button></div>
+ <label>Durée de transition plein écran (secondes)<input id="videoFullscreenDuration" type="number" min="0.1" max="30" step="0.1" value="1"></label></div>`
  panel.append(section)
  attachRemoval(section,'video')
  const v=$('#videoPreview'),seek=$('#videoSeek'),upload=$('#videoUpload')
@@ -171,10 +174,19 @@ function initImages(){
  seek.oninput=()=>{scrub=true;update(+seek.value)}
  seek.onchange=()=>{scrub=false;videoCommand(+seek.value,!v.paused)}
  $('#videoPlay').onclick=()=>videoCommand(v.ended?0:v.currentTime,v.paused)
+ v.onclick=()=>videoCommand(v.ended?0:v.currentTime,v.paused)
  $('#videoBack').onclick=()=>videoCommand(v.currentTime-10,!v.paused)
  $('#videoNext').onclick=()=>videoCommand(v.currentTime+10,!v.paused)
- $('#videoToggle').onclick=()=>videoCommand(v.currentTime,false,!state.videoVisible)
- $('#videoSound').onclick=()=>send({videoMuted:!state.videoMuted})
+ $('#videoToggle').onclick=()=>toggleVideo()
+ $('#videoFullscreen').onclick=()=>send({videoFullscreen:!state.videoFullscreen})
+ $('#videoFullscreenDuration').value=state.videoFullscreenDuration??1
+ $('#videoFullscreenDuration').onchange=()=>send({videoFullscreenDuration:Math.max(.1,Math.min(30,Number($('#videoFullscreenDuration').value)||1))})
+ $('#videoTitleDraft').value=state.videoTitle||''
+ $('#videoTitleDraft').onchange=()=>send({videoTitle:$('#videoTitleDraft').value.trim().slice(0,100)})
+ $('#videoTitleSave').onclick=()=>send({videoTitle:$('#videoTitleDraft').value.trim().slice(0,100)})
+ $('#videoVolume').value=Math.round((state.videoVolume??1)*100)
+ $('#videoVolumeValue').textContent=$('#videoVolume').value+' %'
+ $('#videoVolume').oninput=()=>{const volume=Number($('#videoVolume').value)/100;$('#videoVolumeValue').textContent=$('#videoVolume').value+' %';v.volume=volume;v.muted=false;send({videoVolume:volume})}
  let channel,retry
  function connectVideo(){
   if(!section.open||!panel.open)return
@@ -199,10 +211,12 @@ function initImages(){
 }
 let scrub=false
 function reportVideo(e){$('#status').textContent=e.message}
-function videoCommand(position,playing,visible=true){
+function toggleVideo(){const v=$('#videoPreview'),position=Number.isFinite(v.duration)?(v.ended?0:v.currentTime):state.videoPosition;return send({videoVisible:!state.videoVisible,videoPlaying:false,videoPosition:position||0,videoAt:Date.now()})}
+function videoCommand(position,playing){
  const v=$('#videoPreview')
  if(!Number.isFinite(v.duration))return reportVideo(Error('Attends le chargement de la vidéo.'))
- return send({videoVisible:visible,videoPlaying:playing,videoPosition:Math.min(v.duration,Math.max(0,position)),videoAt:Date.now()})
+ if(playing)v.play().catch(reportVideo);else v.pause()
+ return send({videoVisible:true,videoPlaying:playing,videoPosition:Math.min(v.duration,Math.max(0,position)),videoAt:Date.now()})
 }
 function drawVideo(){
  const v=$('#videoPreview')
@@ -218,13 +232,15 @@ function drawVideo(){
   v.dataset.version=state.videoVersion
   v.src=saoUrl('/api/media?slot=video&v='+encodeURIComponent(state.videoVersion))
  }
- $('#videoToggle').textContent=state.videoVisible?'Fermer la fenêtre':'Ouvrir la fenêtre'
- $('#videoSound').textContent=state.videoMuted?'Activer le son OBS':'Couper le son OBS'
+ $('#videoToggle').textContent=state.videoVisible?'Masquer la vidéo':'Afficher la vidéo'
+ $('#videoFullscreen').textContent=state.videoFullscreen?'Quitter le plein écran':'Plein écran'
+ $('#videoFullscreenDuration').value=state.videoFullscreenDuration??1
+ v.volume=Math.max(0,Math.min(1,Number(state.videoVolume??1)));v.muted=false
  const t=state.videoPosition+(state.videoPlaying?Math.max(0,Date.now()-state.videoAt)/1000:0)
  const playing=state.videoVisible&&state.videoPlaying&&t<v.duration
  $('#videoPlay').textContent=playing?'Ⅱ Pause':t>=v.duration?'▶ Rejouer':'▶ Lecture'
  if(!Number.isFinite(v.duration)||scrub)return
- if(Math.abs(v.currentTime-t)>.35||!playing)v.currentTime=Math.min(v.duration,t)
+ if(Math.abs(v.currentTime-t)>(playing ? .35 : .001))v.currentTime=Math.min(v.duration,t)
  if(playing&&v.closest('details').parentElement.open)v.play().catch(()=>{});else v.pause()
 }
 const duelSlots={ouverture:'Arrivée du bracket',page:'Changement de page',resultat:'Résultat d’un match',champion:'Champion',aincrad:'Image derrière le champion'}
