@@ -157,16 +157,16 @@ body.no-motion #kdCastOverlay *{animation:none!important}
 .kd-bounty-diamond,.kd-reward-diamond{flex:none;width:9px;height:9px;transform:rotate(45deg);background:var(--orange);box-shadow:0 0 8px var(--orange-glow)}
 .kd-bounty-row strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-title);font-size:clamp(18px,2vw,27px);font-weight:700}
 .kd-bounty-row span{flex:none;color:#b56a00;font-size:clamp(14px,1.55vw,20px);font-weight:700;white-space:nowrap}
-.kd-reward-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:9px;padding:14px 12px}
+.kd-reward-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:9px;padding:0 12px 14px}
 .kd-reward-card{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-height:126px;padding:16px 13px;border:1px solid rgba(60,60,60,.2);background:linear-gradient(180deg,#fdfdfd,#eceeef);color:#293d50;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.82)}
 .kd-reward-card .kd-reward-diamond{display:block;margin:0 auto 10px}
 .kd-reward-card h3{margin:0 0 10px;color:#3c3c3c;font-family:var(--font-title);font-size:clamp(19px,2.2vw,29px);font-weight:700;letter-spacing:.12em}
 .kd-reward-card p{margin:0;color:#3c3c3c;font-size:clamp(15px,1.75vw,22px);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-.kd-reward-card.top-2{grid-column:1;height:152px;border-color:#aeb8c2;background:linear-gradient(180deg,#e1e6eb,#c2cbd4);box-shadow:inset 0 1px 0 #f9fbfd,0 3px 12px rgba(34,48,62,.12)}
-.kd-reward-card.top-1{grid-column:2;height:180px;border-color:#c49a36;background:linear-gradient(180deg,#f3d982,#dfb94e);box-shadow:inset 0 1px 0 #fff0bd,0 4px 16px rgba(132,94,15,.18)}
-.kd-reward-card.top-3{grid-column:3;height:126px;border-color:#a8744c;background:linear-gradient(180deg,#d8b092,#bd8966);box-shadow:inset 0 1px 0 #f1d7c0,0 3px 12px rgba(85,48,24,.15)}
+.kd-reward-card.top-2{grid-column:1;min-height:170px;border-color:#aeb8c2;background:linear-gradient(180deg,#e1e6eb,#c2cbd4);box-shadow:inset 0 1px 0 #f9fbfd,0 3px 12px rgba(34,48,62,.12)}
+.kd-reward-card.top-1{grid-column:2;min-height:205px;border-color:#c49a36;background:linear-gradient(180deg,#f3d982,#dfb94e);box-shadow:inset 0 1px 0 #fff0bd,0 4px 16px rgba(132,94,15,.18)}
+.kd-reward-card.top-3{grid-column:3;min-height:140px;border-color:#a8744c;background:linear-gradient(180deg,#d8b092,#bd8966);box-shadow:inset 0 1px 0 #f1d7c0,0 3px 12px rgba(85,48,24,.15)}
 .kd-reward-card.top-2 .kd-reward-diamond{background:#8294a5;box-shadow:0 0 8px rgba(89,112,133,.4)}
 .kd-reward-card.top-1 .kd-reward-diamond{background:#f2bd31;box-shadow:0 0 9px rgba(178,126,17,.45)}
 .kd-reward-card.top-3 .kd-reward-diamond{background:#9e613b;box-shadow:0 0 8px rgba(116,65,35,.4)}
 body.no-motion .kd-presentation{animation:none!important}
-@media(max-width:680px){.kd-presentation{width:94vw;padding:6px}.kd-presentation-heading{padding:12px 8px;letter-spacing:1.5px}.kd-bounty-list{grid-template-columns:1fr;gap:6px;padding:9px}.kd-bounty-row{padding:10px 11px}.kd-reward-list{gap:6px;padding:10px 6px}.kd-reward-card.top-3{height:104px;min-height:104px;padding:9px 5px}.kd-reward-card.top-2{height:132px;padding:9px 5px}.kd-reward-card.top-1{height:160px;padding:9px 5px}.kd-reward-card h3{font-size:17px}.kd-reward-card p{font-size:14px}}
+@media(max-width:680px){.kd-presentation{width:94vw;padding:6px}.kd-presentation-heading{padding:12px 8px;letter-spacing:1.5px}.kd-bounty-list{grid-template-columns:1fr;gap:6px;padding:9px}.kd-bounty-row{padding:10px 11px}.kd-reward-list{gap:6px;padding:0 6px 10px}.kd-reward-card.top-3{min-height:126px;padding:9px 5px}.kd-reward-card.top-2{min-height:154px;padding:9px 5px}.kd-reward-card.top-1{min-height:184px;padding:9px 5px}.kd-reward-card h3{font-size:17px}.kd-reward-card p{font-size:14px}}
