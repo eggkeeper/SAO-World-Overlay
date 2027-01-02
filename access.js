@@ -1,7 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
- ['3.5.0','En jeu, le bandeau et le rappel programme ont leurs réglages repliables. Le texte et la couleur de l’info sont personnalisables, et les boutons confirment les clics visuellement.'],
+ ['3.5.1','Rubriques En jeu étiquetées par emoji et couleur de l’info réinitialisable.'], ['3.5.0','En jeu, le bandeau et le rappel programme ont leurs réglages repliables. Le texte et la couleur de l’info sont personnalisables, et les boutons confirment les clics visuellement.'],
  ['3.4.2','Icônes des scènes En jeu et Bientôt affichées en emoji couleur dans le panneau.'],
  ['3.4.1','Dans Images & Vidéos, volume navigateur, titre vidéo, plein écran réglable et fermeture animée rétablis.'],
  ['3.4.0','Scène King’s Duels : bracket Challonge en direct, résultats animés, écran du champion, sons et image à importer dans le panneau.'],
