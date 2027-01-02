@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.12','Animation des points rétablie; bouton Fin du combat remplace Masquer le combat.'],
  ['3.5.11','Annonce du combat au centre avant lancement, puis révélation du vainqueur sur demande.'],
  ['3.5.10','Introduction du combat au centre, pastilles de score remplies et vainqueur illuminé en vert.'],
  ['3.5.9','Le bouton Actualiser le bracket rejoint Afficher/Masquer dans l’en-tête du déroulé.'],
