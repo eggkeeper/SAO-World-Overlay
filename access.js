@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.4','Le texte du bandeau s’édite dans une grande zone redimensionnable.'],
  ['3.5.3','Onglet King’s Duels déplacé entre En jeu et Bientôt.'],
  ['3.5.2','Taille du texte du bandeau réglable, avec moins de répétitions selon la taille choisie.'], ['3.5.1','Rubriques En jeu étiquetées par emoji et couleur de l’info réinitialisable.'], ['3.5.0','En jeu, le bandeau et le rappel programme ont leurs réglages repliables. Le texte et la couleur de l’info sont personnalisables, et les boutons confirment les clics visuellement.'],
  ['3.4.2','Icônes des scènes En jeu et Bientôt affichées en emoji couleur dans le panneau.'],
