@@ -1,6 +1,7 @@
 import release from './version.json'
 const escapeText=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const updates=[
+ ['3.5.7','Combats au-dessus du bracket, masque animé du bracket, BO réglable, points et annonce du vainqueur dans le bandeau de cast.'],
  ['3.5.6','Sélection d’un combat et bandeau de cast animé; bracket masquable depuis le panneau.'],
  ['3.5.5','Images & Vidéos utilise son emoji, le bracket dynamique est regroupé et le volume des sons est réglable verticalement.'],
  ['3.5.4','Le texte du bandeau s’édite dans une grande zone redimensionnable.'],

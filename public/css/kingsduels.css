@@ -96,22 +96,35 @@ body.no-motion .kd-racine *,body.no-motion .kd-racine *::before{animation:none!i
 .kd-a-victoire .kd-nom{flex:1;line-height:1.4}
 .kd-a-points{flex:none;color:#b96a00}
 
+/* Bracket masqué : le jeu réapparaît derrière les calques du cast. */
+#bg,#scene-kingsduels{transition:opacity .58s cubic-bezier(.2,.8,.2,1)}
+body.kd-bracket-hidden #bg,body.kd-bracket-hidden #scene-kingsduels{opacity:0}
+body.no-motion #bg,body.no-motion #scene-kingsduels{transition:none}
 /* Bandeau de cast du combat sélectionné */
 #kdCastOverlay{position:absolute;left:0;right:0;top:14px;z-index:150;display:none;pointer-events:none;color:#fff;font-family:var(--font-ui,system-ui)}
 #kdCastOverlay.visible{display:block}
-.kd-cast-board{width:min(1120px,94%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);align-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
-.kd-cast-team{height:64px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 24px;background:linear-gradient(180deg,rgba(23,39,58,.97),rgba(7,15,25,.96));border:1px solid rgba(220,237,255,.55);overflow:hidden}
+.kd-cast-board{width:min(1120px,94%);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 178px minmax(0,1fr);align-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.kd-cast-side{display:flex;min-width:0;flex-direction:column;align-items:stretch}
+.kd-cast-team{height:60px;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 24px;background:linear-gradient(180deg,rgba(23,39,58,.97),rgba(7,15,25,.96));border:1px solid rgba(220,237,255,.55);overflow:hidden}
 .kd-cast-team-a{justify-content:flex-end;clip-path:polygon(0 0,100% 0,calc(100% - 24px) 100%,0 100%);border-right:0}
 .kd-cast-team-b{justify-content:flex-start;clip-path:polygon(24px 0,100% 0,100% 100%,0 100%);border-left:0}
 .kd-cast-team strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(20px,2.1vw,34px);font-weight:800;letter-spacing:.02em;text-shadow:0 2px 4px #000b}
 .kd-cast-mark{flex:none;width:14px;height:14px;transform:rotate(45deg);background:linear-gradient(135deg,#dff5ff,#4eb7ff);box-shadow:0 0 12px #61c5ff}
 .kd-cast-team-b .kd-cast-mark{background:linear-gradient(135deg,#fff1bc,#ff9b27);box-shadow:0 0 12px #ffae36}
-.kd-cast-center{position:relative;z-index:2;min-height:92px;margin:0 -8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px 7px;border:1px solid #fff;background:linear-gradient(180deg,#f8fbff,#dce5ec 68%,#f3a927 69%,#dc8510);color:#29394a;box-shadow:0 5px 16px #0008}
-.kd-cast-heading{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.kd-cast-points{min-height:26px;display:flex;align-items:center;justify-content:center;gap:9px;margin:5px 12px 0;color:#eaf4ff;text-shadow:0 2px 4px #000;font-weight:800}
+.kd-cast-point-count{min-width:22px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.kd-cast-point-slots{display:flex;gap:7px}
+.kd-cast-point-dot{width:11px;height:11px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(6,16,30,.7);box-shadow:0 1px 5px #0008}
+.kd-cast-team-a .kd-cast-point-dot.on{background:#45b8ff;border-color:#d6f2ff;box-shadow:0 0 9px #39b6ff}
+.kd-cast-team-b .kd-cast-point-dot.on{background:#f49a22;border-color:#ffe0a6;box-shadow:0 0 9px #ff9a19}
+.kd-cast-center{position:relative;z-index:2;min-height:106px;margin:0 -8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 12px;border:1px solid #fff;border-radius:4px;background:linear-gradient(180deg,#f8fbff,#e1e9ef);color:#29394a;box-shadow:0 5px 16px #0008}
+.kd-cast-heading{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .kd-cast-scores{display:flex;align-items:center;justify-content:center;gap:15px;line-height:1}
 .kd-cast-scores b{min-width:30px;text-align:center;font-size:clamp(30px,3vw,44px);font-weight:900;font-variant-numeric:tabular-nums}
 .kd-cast-vs{font-size:13px;font-weight:900;letter-spacing:.1em;color:#d07d0b;text-shadow:0 1px #fff}
-.kd-cast-bo{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:11px;font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 1px 2px #704000}
+.kd-cast-bo{min-width:50px;margin-top:3px;padding:3px 12px;border-top:1px solid rgba(41,57,74,.22);border-radius:3px;background:linear-gradient(#ffc95c,#e58d0c);color:#fff;text-align:center;font-size:12px;font-weight:900;letter-spacing:.12em;text-shadow:0 1px 2px #704000}
+#kdCastOverlay.kd-cast-winner-a .kd-cast-team-a,#kdCastOverlay.kd-cast-winner-b .kd-cast-team-b{border-color:#ffe29a;box-shadow:0 0 22px rgba(255,178,42,.8),inset 0 0 18px rgba(255,178,42,.22)}
+#kdCastOverlay.kd-cast-winner-a .kd-cast-team-b,#kdCastOverlay.kd-cast-winner-b .kd-cast-team-a{opacity:.68}
 #kdCastOverlay.kd-cast-enter .kd-cast-team-a{animation:kdCastLeft .7s cubic-bezier(.18,.8,.25,1) both}
 #kdCastOverlay.kd-cast-enter .kd-cast-team-b{animation:kdCastRight .7s cubic-bezier(.18,.8,.25,1) both}
 #kdCastOverlay.kd-cast-enter .kd-cast-center{animation:kdCastCenter .55s .12s cubic-bezier(.2,.8,.2,1) both}
@@ -120,5 +133,5 @@ body.no-motion .kd-racine *,body.no-motion .kd-racine *::before{animation:none!i
 @keyframes kdCastRight{from{opacity:0;transform:translateX(150px)}to{opacity:1;transform:translateX(0)}}
 @keyframes kdCastCenter{from{opacity:0;transform:scale(.6,.7)}to{opacity:1;transform:scale(1)}}
 @keyframes kdCastExit{to{opacity:0;transform:translateY(-12px)}}
-@media(max-width:850px){.kd-cast-board{grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr)}.kd-cast-team{height:58px;padding:0 16px;gap:9px}.kd-cast-center{min-height:82px}.kd-cast-team strong{font-size:18px}}
+@media(max-width:850px){.kd-cast-board{grid-template-columns:minmax(0,1fr) 136px minmax(0,1fr)}.kd-cast-team{height:56px;padding:0 14px;gap:9px}.kd-cast-center{min-height:100px;padding:7px}.kd-cast-team strong{font-size:18px}}
 body.no-motion #kdCastOverlay *{animation:none!important}
